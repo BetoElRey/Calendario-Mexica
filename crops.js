@@ -76,8 +76,9 @@ const TX={
 };
 const NEXT={leg:'heavy',heavy:'root',root:'rest',light:'leg',rest:'leg'};
 let rotLast='leg', selBed=-1;
+let D0=null;
 let D={p:{w:'auto',s:'',sp:'bed',so:'auto',g:'food',st:'',ln:'',r7:'',ar:'',fl:'',ff:''},b:[],o:{},n:[]};
-try{ let q=new URLSearchParams(location.search).get('d'); if(q){ q=q.replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; const o=JSON.parse(decodeURIComponent(escape(atob(q)))); if(o&&o.p&&Array.isArray(o.b)){ D=o; D.o=D.o||{}; D.n=D.n||[]; } } }catch(e){}
+try{ let q=new URLSearchParams(location.search).get('d'); if(q){ q=q.replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; const o=JSON.parse(decodeURIComponent(escape(atob(q)))); if(o&&o.p&&Array.isArray(o.b)){ D0=o; } } }catch(e){}
 function saveD(){ try{ const q=new URLSearchParams(location.search); q.set('d',btoa(unescape(encodeURIComponent(JSON.stringify(D)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 if(D.b.length) selBed=0;
 const todayStr=()=>{ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); };
@@ -150,11 +151,11 @@ const sel=(id,opts,val)=>`<select id="${id}">${Object.keys(opts).map(k=>`<option
 function manHTML(){ const M=MAN[idx()?'en':'es'], f=(id,k,pl)=>`<label>${M[k]}<input id="${id}" type="${pl?'text':'number'}" ${pl?'':'step="any" inputmode="decimal"'} placeholder="${pl?M.ph:''}" value="${esc(D.p[id.slice(1).toLowerCase()]||'')}"></label>`;
   return `<h3 class="mh">${M.h}</h3><p class="fine">${M.sub}</p><div class="plotgrid">${f('mST','st')}${f('mLN','ln')}${f('mR7','r7')}${f('mAR','ar')}${f('mFL','fl',1)}${f('mFF','ff',1)}</div>`; }
 function plotHTML(t){ const p=t.pl; return `<details class="plotbox" ${D.p.w!=='auto'||D.p.s!==''||D.p.so!=='auto'||D.p.sp!=='bed'||D.p.g!=='food'||hasMan()?'open':''}><summary>${p.title}</summary><p class="fine">${p.sub}</p><div class="plotgrid">
-  <label>${p.w}${sel('plW',p.wo,D.p.w)}</label><label>${p.s}<input id="plS" type="number" inputmode="decimal" min="0" max="16" step="0.5" placeholder="${p.sph}" value="${D.p.s}"></label>
+  <label>${p.w}${sel('plW',p.wo,D.p.w)}</label><label>${p.s}<input id="plS" type="number" inputmode="decimal" min="0" max="16" step="0.5" placeholder="${p.sph}" value="${esc(D.p.s)}"></label>
   <label>${p.sp}${sel('plSp',p.spo,D.p.sp)}</label><label>${p.so}${sel('plSo',p.soo,D.p.so)}</label><label>${p.g}${sel('plG',p.go,D.p.g)}</label></div>${manHTML()}</details>`; }
 function journalHTML(t){ const j=t.jr, i=idx(); const copts=CROPS.filter(c=>c.g!=='peren').map(c=>`<option value="${c.id}">${c[i?'en':'es']}</option>`).join('');
-  const beds=D.b.map((b,bi)=>{ const ents=b.e.slice().reverse().slice(0,6).map(e=>{ const cr=cropById(e[0]); const days=Math.round((Date.now()-new Date(e[1]+'T12:00:00').getTime())/86400000); return `<li>${cr?cr[i?'en':'es']:e[0]} <small>${e[1]} · ${j.ago(days)}</small></li>`; }).join('')||`<li class="fine">${j.empty}</li>`;
-    return `<div class="bedcard ${bi===selBed?'sel':''}"><div class="bedhead"><b>${esc(b.n)}</b><button class="pill" data-act="del" data-bi="${bi}">${j.del}</button></div><ul class="bedlist">${ents}</ul>${b.s?`<p class="fine">${i?'Earlier (recap)':'Anteriores (resumen)'}: ${Object.keys(b.s).map(k=>(cropById(k)?cropById(k)[i?'en':'es']:k)+' ×'+b.s[k]).join(', ')}</p>`:''}<div class="bedlog"><select data-crop="${bi}">${copts}</select><button class="pill" data-act="log" data-bi="${bi}">${j.log}</button></div></div>`; }).join('');
+  const beds=D.b.map((b,bi)=>{ const ents=b.e.slice().reverse().slice(0,6).map(e=>{ const cr=cropById(e[0]); const days=Math.round((Date.now()-new Date(e[1]+'T12:00:00').getTime())/86400000); return `<li>${cr?cr[i?'en':'es']:esc(e[0])} <small>${esc(e[1])} · ${j.ago(days)}</small></li>`; }).join('')||`<li class="fine">${j.empty}</li>`;
+    return `<div class="bedcard ${bi===selBed?'sel':''}"><div class="bedhead"><b>${esc(b.n)}</b><button class="pill" data-act="del" data-bi="${bi}">${j.del}</button></div><ul class="bedlist">${ents}</ul>${b.s?`<p class="fine">${i?'Earlier (recap)':'Anteriores (resumen)'}: ${Object.keys(b.s).map(k=>(cropById(k)?cropById(k)[i?'en':'es']:esc(k))+' ×'+(+b.s[k]|0)).join(', ')}</p>`:''}<div class="bedlog"><select data-crop="${bi}">${copts}</select><button class="pill" data-act="log" data-bi="${bi}">${j.log}</button></div></div>`; }).join('');
   return `<div class="journal"><h3>${j.title}</h3><p class="fine">${j.sub}</p>${beds}<div class="bedadd"><input id="bedName" type="text" maxlength="24" placeholder="${j.name}"><button class="pill" id="bedAdd" data-testid="button-add-bed">${j.add}</button></div></div>`; }
 function bind(){
   const t=T();
@@ -194,13 +195,14 @@ function clean(o){ const r={p:Object.assign({w:'auto',s:'',sp:'bed',so:'auto',g:
   (o.b||[]).slice(0,6).forEach(b=>{ if(!b||typeof b.n!=='string') return; const nb={n:b.n.slice(0,24),e:[]}; (b.e||[]).slice(-8).forEach(e=>{ if(Array.isArray(e)&&cropById(e[0])&&/^\d{4}-\d{2}-\d{2}$/.test(e[1])) nb.e.push([e[0],e[1]]); }); if(b.s&&typeof b.s==='object'){ nb.s={}; Object.keys(b.s).forEach(k=>{ if(cropById(k)&&+b.s[k]>0) nb.s[k]=Math.min(99,+b.s[k]|0); }); } r.b.push(nb); });
   Object.keys(o.o||{}).forEach(id=>{ if(!cropById(id)) return; const v=o.o[id]; r.o[id]={}; ['ok','no','cold','heat','dry'].forEach(k=>{ if(+v[k]>0) r.o[id][k]=Math.min(k==='ok'||k==='no'?9:4,+v[k]|0); }); });
   (o.n||[]).slice(-12).forEach(n=>{ if(Array.isArray(n)) r.n.push([String(n[0]).slice(0,90),String(n[1]).slice(0,140),String(n[2]||'').slice(0,10)]); }); return r; }
+if(D0){ try{ D=clean(D0); }catch(e){} selBed=D.b.length?0:-1; D0=null; }
 function renderLearn(){
   const root=$('#learn'); if(!root) return; const i=idx(), L=LS[i?'en':'es'];
   const copts=CROPS.filter(c=>c.g!=='peren').map(c=>`<option value="${c.id}">${c[i?'en':'es']}</option>`).join('');
   const ro=Object.keys(L.rs).map(k=>`<option value="${k}">${L.rs[k]}</option>`).join('');
   const lr=Object.keys(D.o).map(id=>{ const o=D.o[id], c=cropById(id); if(!c) return ''; const ad=['cold','heat','dry'].filter(k=>o[k]).map(k=>L.adj[k]).join(', ');
     return `<li><b>${c[i?'en':'es']}</b>: ${L.ok} ${o.ok||0}, ${L.no} ${o.no||0}${ad?` <small>(${ad})</small>`:''} <button class="pill" data-lrm="${id}">${L.del}</button></li>`; }).join('');
-  const nl=D.n.map((n,k)=>`<li><b>${esc(n[0])}</b><br>${esc(n[1])} <small>${n[2]||''}</small> <button class="pill" data-nrm="${k}">${L.del}</button></li>`).join('');
+  const nl=D.n.map((n,k)=>`<li><b>${esc(n[0])}</b><br>${esc(n[1])} <small>${esc(n[2]||'')}</small> <button class="pill" data-nrm="${k}">${L.del}</button></li>`).join('');
   root.innerHTML=`<h2>${L.title}</h2><p class="skysub">${L.sub}</p>
   <div class="journal"><h3>${L.how}</h3><div class="plotgrid"><label>${L.crop}<select id="lrC">${copts}</select></label><label>${L.res}<select id="lrR"><option value="ok">${L.ok}</option><option value="no">${L.no}</option></select></label><label id="lrWl" hidden>${L.why}<select id="lrW">${ro}</select></label></div><button class="pill" id="lrAdd" data-testid="button-learn-add">${L.add}</button>
   <h3 style="margin-top:14px">${L.learned}</h3><ul class="bedlist">${lr||`<li class="fine">${L.none}</li>`}</ul></div>

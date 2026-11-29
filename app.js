@@ -508,7 +508,10 @@ function lgKeys(){ const e=T0en, f=e.facts; return [
  ['wallMode',e.wallMode],['wallSave',e.wallSave],['cardTitle',e.cardTitle],['download',e.download],['bdTitle',e.bdTitle],['bdOk',e.bdOk],['bdCancel',e.bdCancel],
  ['f.trecena',f.trecena],['f.veintena',f.veintena],['f.year',f.year],['f.cycle',f.cycle],['f.god',f.god],['f.dir',f.dir],['how',e.how],['inNah','in Nahuatl,']]; }
 function clearOverlay(){ window.__L=null; T.en=JSON.parse(JSON.stringify(T0en)); document.documentElement.dir='ltr'; try{ const q=new URLSearchParams(location.search); q.delete('L'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
+const safeTxt=v=>String(v==null?'':v).slice(0,160).replace(/[<>]/g,'').replace(/&/g,'＆').replace(/"/g,'”');
+function safeOverlay(L){ const o={c:/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(String(L&&L.c||''))?String(L.c):'en',n:safeTxt(L&&L.n).slice(0,40),u:{}}; const u=(L&&L.u&&typeof L.u==='object')?L.u:{}; Object.keys(u).slice(0,80).forEach(k=>{ if(/^[a-zA-Z0-9_.-]{1,24}$/.test(k)) o.u[k]=safeTxt(u[k]); }); return o; }
 function applyOverlay(L,silent){
+  L=safeOverlay(L);
   window.__L=L; const u=L.u||{}, e=JSON.parse(JSON.stringify(T0en)), g=(k,d)=>u[k]||d;
   e.brand=g('brand',e.brand); const hw=g('h1','The wheel of days').split(' '); const last=hw.pop(); e.h1=[hw.join(' ')+(hw.length?' ':''),last];
   e.eyebrow=g('eyebrow','The two calendar systems').toUpperCase()+' · 13 × 20 · 18 × 20 + 5';
@@ -528,9 +531,9 @@ function lgDlg(){ let d=$('#langDlg'); if(!d){ d=document.createElement('dialog'
 function openLang(){ LG={step:1,items:[],c:'',n:''}; drawLang(''); const d=lgDlg(); d.showModal?d.showModal():d.setAttribute('open',''); }
 function drawLang(msg){
   const d=lgDlg(), es=(document.documentElement.lang||'es').startsWith('es')||lang==='es'||lang==='nah', x=lgText(es), N=window.__L;
-  if(LG.step===1){ d.innerHTML=`<div class="lgbox"><h3>${x.title}</h3><label>${x.name}<input id="lgQ" type="text" placeholder="${x.ph}" value="${N?N.n:''}" autocomplete="off"></label><p class="fine" id="lgMsg">${msg||''}</p><div class="row end"><button class="pill" id="lgMan">${x.man}</button><button class="primary" id="lgAuto">${x.auto}</button><button class="pill" id="lgX">${x.close}</button></div></div>`;
+  if(LG.step===1){ d.innerHTML=`<div class="lgbox"><h3>${x.title}</h3><label>${x.name}<input id="lgQ" type="text" placeholder="${x.ph}" value="${N?safeTxt(N.n):''}" autocomplete="off"></label><p class="fine" id="lgMsg">${msg||''}</p><div class="row end"><button class="pill" id="lgMan">${x.man}</button><button class="primary" id="lgAuto">${x.auto}</button><button class="pill" id="lgX">${x.close}</button></div></div>`;
     $('#lgX').onclick=()=>d.close(); $('#lgAuto').onclick=()=>startLang(true); $('#lgMan').onclick=()=>startLang(false); }
-  else { d.innerHTML=`<div class="lgbox"><h3>${LG.n||x.title}</h3><p class="fine">${msg||x.review}</p><div class="lgtop"><label>${x.disp}<input id="lgDisp" value="${LG.n.replace(/"/g,'&quot;')}"></label><label>${x.code}<input id="lgCode" value="${LG.c}"></label></div>
+  else { d.innerHTML=`<div class="lgbox"><h3>${LG.n?safeTxt(LG.n):x.title}</h3><p class="fine">${msg||x.review}</p><div class="lgtop"><label>${x.disp}<input id="lgDisp" value="${safeTxt(LG.n)}"></label><label>${x.code}<input id="lgCode" value="${safeTxt(LG.c)}"></label></div>
     <div class="lgrows">${LG.items.filter(i=>i.k[0]!=='m').map((i,ix)=>`<label><small>${i.src}</small><input data-k="${i.k}" value="${(i.val||'').replace(/"/g,'&quot;')}"></label>`).join('')}</div>
     <details><summary>${x.sig}</summary><div class="lgrows">${LG.items.filter(i=>i.k[0]==='m').map(i=>`<label><small>${i.src}</small><input data-k="${i.k}" value="${(i.val||'').replace(/"/g,'&quot;')}"></label>`).join('')}</div></details>
     <p class="fine">${LG.mach} ${x.note}</p><div class="row end"><button class="pill" id="lgBack">${x.back}</button><button class="primary" id="lgApply">${x.apply}</button></div></div>`;

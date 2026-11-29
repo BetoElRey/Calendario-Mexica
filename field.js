@@ -46,9 +46,11 @@ const FARM=[
 const NEMO=['rest','Cinco días baldíos: el campo descansa y no se empieza nada importante.','Five empty days: the field rests and nothing important is begun.'];
 const STAGE_COL={prep:'#8a6a3a',sow:'#c9a23a',dry:'#b86a2a',grow:'#3aa86a',ripen:'#e0a02a',harvest:'#d63a2a',store:'#7a5ad0',rest:'#4a6a8a'};
 const ctx=()=>window.__ctx; const $=s=>document.querySelector(s);
+const escF=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let loc=null, wx=null, frost=null, unitF=null;
 const Q=new URLSearchParams(location.search), MEM={};
-if(Q.has('lat')&&Q.has('lon')) loc={name:Q.get('n')||'',lat:+Q.get('lat'),lon:+Q.get('lon'),cc:Q.get('cc')||''};
+if(Q.has('lat')&&Q.has('lon')) loc={name:(Q.get('n')||'').slice(0,60),lat:+Q.get('lat'),lon:+Q.get('lon'),cc:(Q.get('cc')||'').replace(/[^A-Za-z]/g,'').slice(0,2)};
+if(loc&&!(isFinite(loc.lat)&&isFinite(loc.lon)&&Math.abs(loc.lat)<=90&&Math.abs(loc.lon)<=180)) loc=null;
 if(Q.has('u')) unitF=Q.get('u')==='f';
 function saveURL(){ try{ const q=new URLSearchParams(location.search); if(loc){ q.set('lat',loc.lat.toFixed(3)); q.set('lon',loc.lon.toFixed(3)); q.set('n',loc.name); q.set('cc',loc.cc||''); } if(unitF!==null) q.set('u',unitF?'f':'c'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 const FL=()=>FT[ctx().lang]||FT.es;
@@ -111,7 +113,7 @@ function renderField(){
   else if(wx==null) wh='<p class="fnone">…</p>';
   else if(wx==='err') wh='<p class="fnone">No se pudo cargar el clima.</p>';
   else { const cu=wx.current, d=wx.daily;
-    wh=`<div class="wnow"><svg viewBox="0 0 24 28" width="54" height="54">${wxIcon(cu.weather_code)}</svg><div><div class="wtemp">${tmp(cu.temperature_2m)}</div><div class="wdesc">${wxText(cu.weather_code)} · ${loc.name}</div></div></div>
+    wh=`<div class="wnow"><svg viewBox="0 0 24 28" width="54" height="54">${wxIcon(cu.weather_code)}</svg><div><div class="wtemp">${tmp(cu.temperature_2m)}</div><div class="wdesc">${wxText(cu.weather_code)} · ${escF(loc.name)}</div></div></div>
     <div class="wweek">${d.time.map((t,i)=>{const dt=new Date(t+'T12:00:00');return `<div class="wday"><b>${i===0?T.today:dt.toLocaleDateString(loc2(),{weekday:'short'})}</b><svg viewBox="0 0 24 28" width="30" height="30">${wxIcon(d.weather_code[i])}</svg><span>${tmp(d.temperature_2m_max[i])}</span><small>${tmp(d.temperature_2m_min[i])}</small><em>${d.precipitation_probability_max[i]??0}%</em></div>`}).join('')}</div>`; }
   let fh='';
   if(loc){ if(frost==='loading'||frost==null) fh=`<p class="fnone">${T.frostCalc}</p>`; else if(frost==='err') fh=`<p class="fnone">${T.frostErr}</p>`;
@@ -132,7 +134,7 @@ function renderField(){
       setLoc({name:name||`${lat.toFixed(2)}, ${lon.toFixed(2)}`,lat,lon,cc}); },()=>{ $('#locRes').innerHTML=`<li class="locempty">${ctx().lang==='en'?'Location denied. Search a place instead.':'Ubicación no permitida. Busca un lugar.'}</li>`; },{timeout:10000}); };
   $('#locForm').onsubmit=async e=>{ e.preventDefault(); const q=$('#locQ').value.trim(); if(!q) return;
     try{ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=${ctx().lang==='en'?'en':'es'}`); const j=await r.json(); const ul=$('#locRes');
-      ul.innerHTML=(j.results||[]).map((x,i)=>`<li><button class="pill" data-i="${i}">${x.name}${x.admin1?', '+x.admin1:''}, ${x.country||''}</button></li>`).join('')||`<li class="locempty">${T.noRes}</li>`;
+      ul.innerHTML=(j.results||[]).map((x,i)=>`<li><button class="pill" data-i="${i}">${escF(x.name)}${x.admin1?', '+escF(x.admin1):''}, ${escF(x.country||'')}</button></li>`).join('')||`<li class="locempty">${T.noRes}</li>`;
       ul.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const x=j.results[+b.dataset.i]; setLoc({name:x.name,lat:x.latitude,lon:x.longitude,cc:x.country_code||''}); }); }catch(e){} };
   const en2=ctx().lang==='en'; $('.locrow').insertAdjacentHTML('afterend',`<details class="plotbox"><summary>${en2?'Enter a place by hand':'Escribir un lugar a mano'}</summary><div class="plotgrid"><label>${en2?'Name':'Nombre'}<input id="mlN" type="text" maxlength="40"></label><label>${en2?'Latitude':'Latitud'}<input id="mlA" type="number" step="any" inputmode="decimal" placeholder="19.43"></label><label>${en2?'Longitude':'Longitud'}<input id="mlO" type="number" step="any" inputmode="decimal" placeholder="-99.13"></label></div><button class="pill" id="mlGo">${en2?'Use this place':'Usar este lugar'}</button></details>`);
   $('#mlGo').onclick=()=>{ const la=parseFloat($('#mlA').value), lo=parseFloat($('#mlO').value); if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){ alert(en2?'Latitude -90 to 90 and longitude -180 to 180.':'Latitud de -90 a 90 y longitud de -180 a 180.'); return; } setLoc({name:$('#mlN').value.trim()||`${la.toFixed(2)}, ${lo.toFixed(2)}`,lat:la,lon:lo,cc:''}); };
