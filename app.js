@@ -357,7 +357,7 @@ setInterval(()=>{ const t=todayObj(); if(!same(t,lastToday)){ lastToday=t; if(fo
 
 /* ---------- Ficha (canvas) ---------- */
 const imgCache={};
-function loadImg(id){ return imgCache[id]||(imgCache[id]=new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=`img/${id}.png`;})); }
+function loadImg(id){ return imgCache[id]||(imgCache[id]=new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=`img/${id}.png`;})); }
 const cv=$('#poster'), ctx=cv.getContext('2d');
 function rng(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)%4294967296; return s/4294967296; }; }
 function fitText(str,x,y,maxW,font,size,color,align='center',weight=''){
@@ -444,7 +444,7 @@ function setWall(on){ document.body.classList.toggle('wall',on); document.body.c
 $('#wallMode').onclick=()=>{ setWall(true); const u=new URL(location.href); u.searchParams.set('wallpaper','1'); history.replaceState(null,'',u); };
 $('#wallClose').onclick=()=>{ setWall(false); const u=new URL(location.href); u.searchParams.delete('wallpaper'); history.replaceState(null,'',u); };
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && follow){ cur=todayObj(); render(); } });
-async function toDataUrl(src){ return new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>{ const c=document.createElement('canvas'); c.width=i.naturalWidth; c.height=i.naturalHeight; c.getContext('2d').drawImage(i,0,0); try{ res(c.toDataURL('image/png')); }catch(e){ rej(e); } }; i.onerror=()=>rej(new Error('img '+src)); i.src=src; }); }
+async function toDataUrl(src){ return new Promise((res,rej)=>{ const i=new Image(); i.crossOrigin='anonymous'; i.onload=()=>{ const c=document.createElement('canvas'); c.width=i.naturalWidth; c.height=i.naturalHeight; c.getContext('2d').drawImage(i,0,0); try{ res(c.toDataURL('image/png')); }catch(e){ rej(e); } }; i.onerror=()=>rej(new Error('img '+src)); i.src=src; }); }
 async function saveWallpaper(){
   const W=1170,H=2532, c=compute(cur.y,cur.m,cur.d), nm=names(c);
   const svg=big.cloneNode(true); svg.setAttribute('xmlns',NS); svg.setAttribute('width',770); svg.setAttribute('height',1010);
@@ -452,9 +452,9 @@ async function saveWallpaper(){
   for(const im of svg.querySelectorAll('image')){ im.setAttribute('href',await toDataUrl(im.getAttribute('href'))); }
   svg.querySelectorAll('text').forEach(t=>{ const cl=t.getAttribute('class')||''; const f=cl==='ctext'?'500 34px Georgia,serif':cl==='csub'?'italic 18px Georgia,serif':'600 13px system-ui,sans-serif'; const m=f.match(/(italic )?(\d+ )?(\d+)px (.*)/); t.setAttribute('font-family',m[4]); t.setAttribute('font-size',t.style.fontSize?parseFloat(t.style.fontSize):m[3]); t.setAttribute('font-weight',cl==='ctext'?'500':cl==='csub'?'400':'600'); if(m[1]) t.setAttribute('font-style','italic'); t.setAttribute('fill',cl==='ctext'?'#f1e4cc':cl==='csub'?'#d9a94f':'#e8d5b0'); });
   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
-  const img=await new Promise((res,rej)=>{const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url;});
+  const img=await new Promise((res,rej)=>{const i=new Image(); i.crossOrigin='anonymous'; i.onload=()=>res(i); i.onerror=rej; i.src=url;});
   const cv2=document.createElement('canvas'); cv2.width=W; cv2.height=H; const x=cv2.getContext('2d');
-  const bg=await new Promise(res=>{ const i2=new Image(); i2.onload=()=>res(i2); i2.onerror=()=>res(null); i2.src='img/theme/atl.jpg'; });
+  const bg=await new Promise(res=>{ const i2=new Image(); i2.crossOrigin='anonymous'; i2.onload=()=>res(i2); i2.onerror=()=>res(null); i2.src='img/theme/atl.jpg'; });
   if(bg){ const k=Math.max(W/bg.width,H/bg.height), bw=bg.width*k, bh=bg.height*k; x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh); }
   else { const g=x.createRadialGradient(W/2,H*.55,100,W/2,H*.55,H*.7); g.addColorStop(0,'#241810'); g.addColorStop(1,'#0f0b09'); x.fillStyle=g; x.fillRect(0,0,W,H); }
   const sw=W*.92, sh=sw*1010/770, sy=(H-sh)/2-H*.03; x.drawImage(img,(W-sw)/2,sy,sw,sh);
