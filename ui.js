@@ -1,14 +1,18 @@
 /* Menús desplegables propios: funcionan igual en cualquier teléfono o visor, con un solo toque. */
 (function(){
-const sheet=document.createElement('div'); sheet.id='selSheet'; sheet.style.display='none'; sheet.innerHTML='<div class="selbox"><ul role="listbox"></ul></div>'; document.body.appendChild(sheet);
+const sheet=document.createElement('dialog'); sheet.id='selSheet'; sheet.innerHTML='<div class="selbox"><ul role="listbox"></ul></div>'; document.body.appendChild(sheet);
 const ul=sheet.querySelector('ul'); let cur=null;
-function close(){ sheet.style.display='none'; cur=null; }
+function close(){ if(sheet.open){ try{ sheet.close(); }catch(e){ sheet.removeAttribute('open'); } } document.documentElement.classList.remove('nosroll'); cur=null; }
+sheet.addEventListener('close',()=>{ document.documentElement.classList.remove('nosroll'); cur=null; });
 sheet.addEventListener('click',e=>{ if(e.target===sheet) close(); });
 function label(s){ const o=s.options[s.selectedIndex]; return o?o.textContent:''; }
 function open(s){ cur=s; ul.innerHTML='';
   Array.from(s.options).forEach((o,i)=>{ const li=document.createElement('li'); li.setAttribute('role','option'); li.textContent=o.textContent; if(i===s.selectedIndex) li.className='on';
     li.onclick=()=>{ s.selectedIndex=i; s.dispatchEvent(new Event('change',{bubbles:true})); close(); }; ul.appendChild(li); });
-  sheet.style.display='flex'; const on=ul.querySelector('.on'); if(on) on.scrollIntoView({block:'center'}); }
+  if(sheet.open) try{ sheet.close(); }catch(e){}
+  try{ sheet.showModal(); }catch(e){ sheet.setAttribute('open',''); }
+  document.documentElement.classList.add('nosroll');
+  const box=sheet.querySelector('.selbox'), on=ul.querySelector('.on'); if(on) box.scrollTop=Math.max(0,on.offsetTop-box.clientHeight/2+on.offsetHeight/2); else box.scrollTop=0; }
 function enhance(s){ if(s.dataset.enh||s.closest('#selSheet')) return; s.dataset.enh='1';
   const b=document.createElement('button'); b.type='button'; b.className='selbtn'; b.textContent=label(s); b.setAttribute('aria-haspopup','listbox');
   b.id=s.id?'sb-'+s.id:''; b.onclick=e=>{ e.preventDefault(); e.stopPropagation(); open(s); };

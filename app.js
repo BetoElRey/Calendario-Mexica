@@ -480,15 +480,18 @@ function ovEl(){ let o=$('#pngOv'); if(!o){ o=document.createElement('div'); o.i
 function showMsg(msg){ const o=ovEl(), es=!(lang==='en'); o.querySelector('#ovBody').innerHTML=`<p>${msg}</p>`; o.querySelector('.ovbtns').innerHTML=`<button class="pill" id="ovClose">${es?'Cerrar':'Close'}</button>`; o.hidden=false; o.style.display='flex'; $('#ovClose').onclick=()=>{ o.style.display='none'; }; }
 async function deliverPng(blob,name){
   const o=ovEl(), es=lang!=='en', url=URL.createObjectURL(blob), file=new File([blob],name,{type:'image/png'});
-  o.querySelector('#ovBody').innerHTML=`<img src="${url}" alt="${name}"><p>${es?'Toca Guardar o Compartir. Si no pasa nada, mantén presionada la imagen y elige Guardar imagen.':'Tap Save or Share. If nothing happens, press and hold the image and choose Save image.'}</p>`;
-  o.querySelector('.ovbtns').innerHTML=`<button class="primary" id="ovSave">${es?'Guardar':'Save'}</button><button class="pill" id="ovShare">${es?'Compartir':'Share'}</button><button class="pill" id="ovClose">${es?'Cerrar':'Close'}</button>`;
-  o.style.display='flex';
-  $('#ovClose').onclick=()=>{ o.style.display='none'; setTimeout(()=>URL.revokeObjectURL(url),3000); };
+  const dataUrl=await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=()=>res(url); r.readAsDataURL(blob); });
   const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
-  $('#ovSave').onclick=async()=>{ if(canShare){ try{ await navigator.share({files:[file],title:name}); return; }catch(e){ if(e&&e.name==='AbortError') return; } } const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); };
-  $('#ovOpen').onclick=()=>{ const w=window.open(url,'_blank'); if(!w) location.href=url; };
-  $('#ovShare').hidden=!canShare;
-  $('#ovShare').onclick=async()=>{ try{ await navigator.share({files:[file],title:name}); }catch(e){} };
+  o.querySelector('#ovBody').innerHTML=`<img src="${dataUrl}" alt="${name}"><p>${es?'Toca Guardar. Si no pasa nada, mantén presionada la imagen y elige Guardar imagen.':'Tap Save. If nothing happens, press and hold the image and choose Save image.'}</p>`;
+  o.querySelector('.ovbtns').innerHTML=`<button class="primary" id="ovSave">${es?'Guardar':'Save'}</button>${canShare?`<button class="pill" id="ovShare">${es?'Compartir':'Share'}</button>`:''}<button class="pill" id="ovOpen">${es?'Abrir imagen':'Open image'}</button><button class="pill" id="ovClose">${es?'Cerrar':'Close'}</button>`;
+  o.hidden=false; o.style.display='flex'; document.documentElement.classList.add('nosroll');
+  const close=()=>{ o.style.display='none'; document.documentElement.classList.remove('nosroll'); setTimeout(()=>URL.revokeObjectURL(url),3000); };
+  $('#ovClose').onclick=close;
+  o.onclick=e=>{ if(e.target===o) close(); };
+  const dl=()=>{ const a=document.createElement('a'); a.href=url; a.download=name; a.rel='noopener'; document.body.appendChild(a); a.click(); a.remove(); };
+  $('#ovSave').onclick=async()=>{ if(canShare){ try{ await navigator.share({files:[file],title:name}); return; }catch(e){ if(e&&e.name==='AbortError') return; } } dl(); };
+  if(canShare) $('#ovShare').onclick=async()=>{ try{ await navigator.share({files:[file],title:name}); }catch(e){} };
+  $('#ovOpen').onclick=()=>{ const w=window.open(url,'_blank'); if(!w) location.href=dataUrl; };
 }
 
 /* ---------- Cualquier idioma ---------- */
