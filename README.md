@@ -1,1 +1,63 @@
-# Calendario-Mexica
+# El Calendario Mexica
+
+**Creación de BetoElRey · Created by BetoElRey**
+
+Calendario mexica interactivo y gratuito: la cuenta de 260 días (Tōnalpōhualli), el año de 365 días (Xiuhpōhualli), el Sol, la Luna y Venus, y un almanaque de la milpa. En náhuatl, español de México e inglés.
+
+A free, interactive Mexica calendar: the 260-day count (Tōnalpōhualli), the 365-day year (Xiuhpōhualli), the Sun, Moon and Venus, and a milpa (farming) almanac. In Náhuatl, Mexican Spanish and English.
+
+---
+
+## Español
+
+- Muestra el día de hoy solo, sin tocar nada, con tres engranes: la trecena, los 20 signos y la veintena con el año.
+- Modo fondo de pantalla con tema (agua, Atl) para usarlo en el teléfono.
+- Ficha del día e imagen de fondo para guardar.
+- Almanaque de la milpa con clima en vivo (Open-Meteo) y suelo (ISRIC SoilGrids), más tus propios datos y tu diario de cosecha.
+- Sin cuentas, sin anuncios, sin rastreo. Tus datos viven solo en tu enlace.
+
+**Correcciones:** si encuentras un error en los idiomas, las fechas o los textos, abre un reporte en [Issues](https://github.com/BetoElRey/Calendario-Mexica/issues). Contacto: BetoElRey.
+
+## English
+
+- Shows today's date on its own, with three interlocking gears: the trecena, the 20 day signs, and the veintena with the year.
+- Themed wallpaper mode (water, Atl) for your phone.
+- A day card and a wallpaper image you can save.
+- Milpa almanac with live weather (Open-Meteo) and soil data (ISRIC SoilGrids), plus your own readings and harvest journal.
+- No accounts, ads or tracking. Your data lives only in your link.
+
+**Corrections:** if you find a mistake in the languages, dates or texts, open a report in [Issues](https://github.com/BetoElRey/Calendario-Mexica/issues). Contact: BetoElRey.
+
+## Nāhuatl
+
+Una sección en náhuatl se agregará cuando la revise un hablante nativo. · A Náhuatl section will be added once a native speaker reviews it.
+
+---
+
+## Archivos · Files
+
+| Archivo · File | Para qué · Purpose |
+|---|---|
+| `index.html` | Página principal · Main page |
+| `credit.js` | Autoría (no se puede quitar de la app) · Authorship credit |
+| `data.js` | Signos, números, veintenas · Signs, numbers, veintenas |
+| `app.js` | Calendario, engranes, imágenes · Calendar, gears, images |
+| `field.js` | Clima, suelo, ubicación · Weather, soil, location |
+| `crops.js` | Milpa y cultivos · Milpa and crops |
+| `ui.js` | Menús y notas · Menus and notes |
+| `style.css` | Estilo · Styles |
+| `img/` | Los 20 signos e íconos · 20 day signs and icons |
+| `img/theme/` | Fondos con tema · Themed backgrounds |
+| `docs/screenshots/` | Capturas de referencia · Reference screenshots |
+
+## Cómo verlo · How to run
+
+Abre `index.html` desde un servidor web (por ejemplo GitHub Pages). · Serve the folder from any static web host (for example GitHub Pages) and open `index.html`.
+
+## Datos · Data
+
+Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Soil data: ISRIC SoilGrids.
+
+## Autoría · Authorship
+
+© 2026 BetoElRey. Ver · See [NOTICE](NOTICE).

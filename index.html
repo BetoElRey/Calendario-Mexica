@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendario Mexica · Tōnalpōhualli y Xiuhpōhualli</title>
+<meta name="author" content="BetoElRey">
+<!-- El Calendario Mexica · Creación de BetoElRey · https://github.com/BetoElRey/Calendario-Mexica -->
+<meta name="description" content="Calendario mexica interactivo: rueda de 260 días, trecenas, veintenas y año, en náhuatl, español de México e inglés.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=DM+Sans:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<link rel="icon" href="img/ocelotl.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<meta name="theme-color" content="#0f0b09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="16" cy="16" r="2.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.2"><path d="M16 2v4M16 26v4M2 16h4M26 16h4"/></g></svg><span id="brandName">Calendario Mexica</span></div>
+  <div class="seg" role="group" aria-label="Idioma / Language / Tlahtōlli" id="langSeg">
+    <button data-lang="nah" data-testid="lang-nah">Nāhuatl</button>
+    <button data-lang="es" data-testid="lang-es" aria-pressed="true">Español</button>
+    <button data-lang="en" data-testid="lang-en">English</button>
+    <button data-lang="x" id="langOther" data-testid="lang-other" aria-label="Otro idioma · Other language">🌐</button>
+  </div>
+</header>
+
+<button id="wallClose" data-testid="button-wallpaper-close" aria-label="Cerrar" hidden>✕</button>
+<button id="wallTon" data-testid="button-wallpaper-tonantzin" aria-pressed="false" hidden></button>
+<main>
+  <section class="hero">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="h1"></h1>
+  </section>
+
+  <section class="stage">
+    <div class="wheels" id="wheels" aria-hidden="false">
+      <svg id="svgBig" viewBox="0 0 770 1010" role="img" aria-label="Tōnalpōhualli"></svg>
+    </div>
+
+    <div class="wallsky" id="wallSky"></div>
+    <div class="panel">
+      <div class="result" aria-live="polite">
+        <div class="namerow"><img id="panelGlyph" class="pglyph" alt="" data-testid="img-day-glyph"><div><div class="bigname" id="bigName" data-testid="text-day-name"></div>
+        <div class="trans" id="transName" data-testid="text-day-translation"></div></div></div>
+        <p class="detail" id="detail" data-testid="text-day-detail"></p>
+        <p class="gdate" id="gDate" data-testid="text-gregorian-date"></p>
+      </div>
+
+      <div class="controls">
+        <div class="row">
+          <button class="icon" id="prev" data-testid="button-prev" aria-label="Día anterior">‹</button>
+          <div class="datepick" id="datePick"><select id="selD" data-testid="select-day" aria-label="Día"></select><select id="selM" data-testid="select-month" aria-label="Mes"></select><input type="number" id="selY" inputmode="numeric" min="1000" max="2999" data-testid="input-year" aria-label="Año"></div>
+          <button class="icon" id="next" data-testid="button-next" aria-label="Día siguiente">›</button>
+          <button class="primary" id="spin" data-testid="button-spin"></button>
+        </div>
+        <div class="row">
+          <button class="pill" id="today" data-testid="button-today"></button>
+          <button class="pill" id="bday" data-testid="button-birthday"></button>
+          <button class="pill" id="wallMode" data-testid="button-wallpaper-mode"></button>
+          <button class="pill" id="wallSave" data-testid="button-wallpaper-save"></button>
+          <button class="pill" id="themeTon" aria-pressed="false" data-testid="button-theme-tonantzin"></button>
+          <label class="auto"><input type="checkbox" id="follow" checked data-testid="toggle-follow"><span id="followLbl"></span></label>
+        </div>
+      </div>
+
+      <dl class="facts" id="facts"></dl>
+    </div>
+  </section>
+
+  <section class="sky" id="sky" data-testid="section-sky">
+    <h2 id="skyTitle"></h2>
+    <p class="skysub" id="skySub"></p>
+    <div class="skygrid" id="skyGrid"></div>
+  </section>
+
+  <section class="field" id="field" data-testid="section-field"></section>
+
+  <section class="field crops" id="crops" data-testid="section-crops"></section>
+
+  <section class="field learn" id="learn" data-testid="section-learn"></section>
+
+  <section class="field" id="notes" data-testid="section-notes">
+    <h2 data-es="Notas y compromisos" data-en="Notes and promises">Notas y compromisos</h2>
+    <div class="journal"><p class="fine" id="notesBody"></p></div>
+  </section>
+
+
+  <section class="cardsec">
+    <div class="cardhead">
+      <h2 id="cardTitle"></h2>
+      <button class="pill" id="download" data-testid="button-download"></button>
+    </div>
+    <div id="daycard" class="daycard" data-testid="card-day"></div>
+    <canvas id="poster" width="1080" height="1350" hidden data-testid="canvas-poster"></canvas>
+  </section>
+
+  <section class="how">
+    <details>
+      <summary id="howSum"></summary>
+      <div id="howBody"></div>
+    </details>
+  </section>
+</main>
+
+<dialog id="bdDialog">
+  <form method="dialog" id="bdForm">
+    <h3 id="bdTitle"></h3>
+    <div class="datepick bdpick" aria-labelledby="bdTitle"><select id="bdD" data-testid="select-bday-day" aria-label="Día"></select><select id="bdM" data-testid="select-bday-month" aria-label="Mes"></select><input type="number" id="bdY" inputmode="numeric" min="1000" max="2999" data-testid="input-bday-year" aria-label="Año"></div>
+    <div class="row end"><button value="cancel" class="pill" id="bdCancel" data-testid="button-birthday-cancel"></button><button value="ok" class="primary" id="bdOk" data-testid="button-birthday-ok"></button></div>
+  </form>
+</dialog>
+
+<script src="credit.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="field.js"></script>
+<script src="crops.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
