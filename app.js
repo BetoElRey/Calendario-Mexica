@@ -265,7 +265,7 @@ function renderSky(){
 /* ---------- Render ---------- */
 let first=true;
 // Temas por signo del día (cae en default/Tonantzin si aún no hay imagen) / Per-day-sign themes, default (Tonantzin) fallback
-const THEMES=new Set(['default','atl','coatl','cuauhtli','itzcuintli','miquiztli','ocelotl','ollin','ozomahtli','tecpatl','tochtli','xochitl']);
+const THEMES=new Set(['default','cipactli','ehecatl','calli','cuetzpalin','coatl','miquiztli','mazatl','tochtli','atl','itzcuintli','ozomahtli','malinalli','acatl','ocelotl','cuauhtli','cozcacuauhtli','ollin','tecpatl','quiahuitl','xochitl']);
 function themeUrl(id){ return 'img/theme/'+(THEMES.has(id)?id:'default')+'.jpg'; }
 let themeNow='';
 function applyTheme(id){ const u=themeUrl(id); if(u===themeNow) return; themeNow=u; const i=new Image(); i.onload=()=>{ if(themeNow===u) document.body.style.setProperty('--theme',`url(${u})`); }; i.src=u; }
