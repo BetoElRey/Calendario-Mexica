@@ -264,8 +264,14 @@ function renderSky(){
 
 /* ---------- Render ---------- */
 let first=true;
+// Temas por signo del día (cae en Atl si aún no hay imagen) / Per-day-sign themes, Atl fallback
+const THEMES=new Set(['atl','coatl','cuauhtli','itzcuintli','miquiztli','ocelotl','ollin','ozomahtli','tecpatl','tochtli','xochitl']);
+function themeUrl(id){ return 'img/theme/'+(THEMES.has(id)?id:'atl')+'.jpg'; }
+let themeNow='';
+function applyTheme(id){ const u=themeUrl(id); if(u===themeNow) return; themeNow=u; const i=new Image(); i.onload=()=>{ if(themeNow===u) document.body.style.setProperty('--theme',`url(${u})`); }; i.src=u; }
 function render(extraTurns=0){
   const c=compute(cur.y,cur.m,cur.d), nm=names(c), S=SIGNS[c.sign];
+  applyTheme(S.id);
   document.documentElement.lang = window.__L?window.__L.c:(lang==='es'?'es-MX':lang==='en'?'en':'nah');
   // engranajes
   const tgtBig=-c.sign*18, tgtTre=wTre.beta+(c.num-1)*wTre.step, tgtVei=wVei.beta+c.vIdx*wVei.step;
@@ -454,7 +460,7 @@ async function saveWallpaper(){
   const url='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(svg));
   const img=await new Promise((res,rej)=>{const i=new Image(); i.crossOrigin='anonymous'; i.onload=()=>res(i); i.onerror=rej; i.src=url;});
   const cv2=document.createElement('canvas'); cv2.width=W; cv2.height=H; const x=cv2.getContext('2d');
-  const bg=await new Promise(res=>{ const i2=new Image(); i2.crossOrigin='anonymous'; i2.onload=()=>res(i2); i2.onerror=()=>res(null); i2.src='img/theme/atl.jpg'; });
+  const bg=await new Promise(res=>{ const i2=new Image(); i2.crossOrigin='anonymous'; i2.onload=()=>res(i2); i2.onerror=()=>res(null); i2.src=themeUrl(SIGNS[c.sign].id); });
   if(bg){ const k=Math.max(W/bg.width,H/bg.height), bw=bg.width*k, bh=bg.height*k; x.drawImage(bg,(W-bw)/2,(H-bh)/2,bw,bh); }
   else { const g=x.createRadialGradient(W/2,H*.55,100,W/2,H*.55,H*.7); g.addColorStop(0,'#241810'); g.addColorStop(1,'#0f0b09'); x.fillStyle=g; x.fillRect(0,0,W,H); }
   const sw=W*.92, sh=sw*1010/770, sy=(H-sh)/2-H*.03; x.drawImage(img,(W-sw)/2,sy,sw,sh);
