@@ -106,7 +106,7 @@ body.wall .detail{margin:8px auto 4px;font-size:.95rem}
 body.wall .tile{pointer-events:none}
 body.wall #svgBig{max-height:62dvh;margin:0 auto;filter:none}
 /* Tema por signo (vista previa: Atl) */
-body.wall.themed{background:#07142e var(--theme,url(img/theme/atl.jpg)) center/cover no-repeat;transition:background-image .4s;background-attachment:fixed}
+body.wall.themed{background:#07142e var(--theme,url(img/theme/default.jpg)) center/cover no-repeat;transition:background-image .4s;background-attachment:fixed}
 body.wall.themed main{padding:0;max-width:none;justify-content:center}
 body.wall.themed .stage{display:block;margin:0}
 body.wall.themed #svgBig{width:92%;max-width:520px;max-height:none;margin:0 auto;display:block;transform:translateY(-3%)}
