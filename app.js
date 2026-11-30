@@ -266,7 +266,10 @@ function renderSky(){
 let first=true;
 // Temas por signo del día (cae en default/Tonantzin si aún no hay imagen) / Per-day-sign themes, default (Tonantzin) fallback
 const THEMES=new Set(['default','cipactli','ehecatl','calli','cuetzpalin','coatl','miquiztli','mazatl','tochtli','atl','itzcuintli','ozomahtli','malinalli','acatl','ocelotl','cuauhtli','cozcacuauhtli','ollin','tecpatl','quiahuitl','xochitl']);
-function themeUrl(id){ return 'img/theme/'+(THEMES.has(id)?id:'default')+'.jpg'; }
+let tonOn=false; try{ tonOn=localStorage.getItem('cm_theme')==='tonantzin'; }catch(e){}
+function themeUrl(id){ if(tonOn) id='default'; return 'img/theme/'+(THEMES.has(id)?id:'default')+'.jpg'; }
+function syncTon(){ ['#themeTon','#wallTon'].forEach(q=>{ const b=$(q); if(b){ b.classList.toggle('active',tonOn); b.setAttribute('aria-pressed',String(tonOn)); } }); const w=$('#wallTon'); if(w) w.textContent=(tonOn?'✓ ':'')+'Tonantzin'; }
+function toggleTon(){ tonOn=!tonOn; try{ tonOn?localStorage.setItem('cm_theme','tonantzin'):localStorage.removeItem('cm_theme'); }catch(e){} syncTon(); render(); }
 let themeNow='';
 function applyTheme(id){ const u=themeUrl(id); if(u===themeNow) return; themeNow=u; const i=new Image(); i.onload=()=>{ if(themeNow===u) document.body.style.setProperty('--theme',`url(${u})`); }; i.src=u; }
 function render(extraTurns=0){
@@ -319,7 +322,7 @@ function applyLang(){
   $('#h1').innerHTML=`${t.h1[0]}<em>${t.h1[1]}</em>`;
   $('#today').textContent=t.today; $('#bday').textContent=t.bday; $('#spin').textContent=t.spin;
   $('#followLbl').textContent=t.follow; $('#prev').setAttribute('aria-label',t.prev); $('#next').setAttribute('aria-label',t.next);
-  $('#cardTitle').textContent=t.cardTitle; $('#wallMode').textContent=t.wallMode; $('#wallSave').textContent=t.wallSave; $('#download').textContent=t.download;
+  $('#cardTitle').textContent=t.cardTitle; $('#wallMode').textContent=t.wallMode; $('#wallSave').textContent=t.wallSave; $('#themeTon').textContent=t.tonantzin||'Tonantzin'; syncTon(); $('#download').textContent=t.download;
   $('#bdTitle').textContent=t.bdTitle; $('#bdOk').textContent=t.bdOk; $('#bdCancel').textContent=t.bdCancel;
   const body = t.howBody || T.es.howBody;
   $('#howSum').textContent=t.how; $('#howBody').innerHTML=body;
@@ -446,7 +449,7 @@ function updateCard(c,nm){
 
 
 /* ---------- Fondo de pantalla ---------- */
-function setWall(on){ document.body.classList.toggle('wall',on); document.body.classList.toggle('themed',on); $('#wallClose').hidden=!on; if(on){ follow=true; $('#follow').checked=true; cur=todayObj(); render(); window.scrollTo(0,0); } }
+function setWall(on){ document.body.classList.toggle('wall',on); document.body.classList.toggle('themed',on); $('#wallClose').hidden=!on; $('#wallTon').hidden=!on; if(on){ follow=true; $('#follow').checked=true; cur=todayObj(); render(); window.scrollTo(0,0); } }
 $('#wallMode').onclick=()=>{ setWall(true); const u=new URL(location.href); u.searchParams.set('wallpaper','1'); history.replaceState(null,'',u); };
 $('#wallClose').onclick=()=>{ setWall(false); const u=new URL(location.href); u.searchParams.delete('wallpaper'); history.replaceState(null,'',u); };
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && follow){ cur=todayObj(); render(); } });
@@ -475,6 +478,7 @@ async function saveWallpaper(){
   x.font='600 30px "DM Sans", system-ui, sans-serif'; x.lineWidth=6; x.strokeStyle='rgba(0,0,0,.75)'; const crl=window.CREDIT?CREDIT.line():'Creación de BetoElRey'; x.strokeText(crl,W/2,H-40); x.fillStyle='#f3e6c4'; x.fillText(crl,W/2,H-40);
   cv2.toBlob(b=>{ if(!b) return; deliverPng(b,`fondo-mexica-${toInput(cur)}.png`); },'image/png');
 }
+$('#themeTon').onclick=toggleTon; $('#wallTon').onclick=toggleTon;
 $('#wallSave').onclick=()=>saveWallpaper().catch(e=>showMsg(e&&e.message?e.message:String(e)));
 
 /* ---------- Pruebas rápidas expuestas ---------- */
@@ -514,7 +518,7 @@ function resolveLang(q){
 }
 function lgKeys(){ const e=T0en, f=e.facts; return [
  ['brand',e.brand],['h1','The wheel of days'],['eyebrow','The two calendar systems'],['today',e.today],['bday','My birthday sign'],['spin','Spin the wheel'],['follow','Always show the current date'],['prev',e.prev],['next',e.next],
- ['wallMode',e.wallMode],['wallSave',e.wallSave],['cardTitle',e.cardTitle],['download',e.download],['bdTitle',e.bdTitle],['bdOk',e.bdOk],['bdCancel',e.bdCancel],
+ ['wallMode',e.wallMode],['wallSave',e.wallSave],['tonantzin',e.tonantzin],['cardTitle',e.cardTitle],['download',e.download],['bdTitle',e.bdTitle],['bdOk',e.bdOk],['bdCancel',e.bdCancel],
  ['f.trecena',f.trecena],['f.veintena',f.veintena],['f.year',f.year],['f.cycle',f.cycle],['f.god',f.god],['f.dir',f.dir],['how',e.how],['inNah','in Nahuatl,']]; }
 function clearOverlay(){ window.__L=null; T.en=JSON.parse(JSON.stringify(T0en)); document.documentElement.dir='ltr'; try{ const q=new URLSearchParams(location.search); q.delete('L'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 const safeTxt=v=>String(v==null?'':v).slice(0,160).replace(/[<>]/g,'').replace(/&/g,'＆').replace(/"/g,'”');
@@ -524,7 +528,7 @@ function applyOverlay(L,silent){
   window.__L=L; const u=L.u||{}, e=JSON.parse(JSON.stringify(T0en)), g=(k,d)=>u[k]||d;
   e.brand=g('brand',e.brand); const hw=g('h1','The wheel of days').split(' '); const last=hw.pop(); e.h1=[hw.join(' ')+(hw.length?' ':''),last];
   e.eyebrow=g('eyebrow','The two calendar systems').toUpperCase()+' · 13 × 20 · 18 × 20 + 5';
-  ['today','bday','spin','follow','prev','next','wallMode','wallSave','cardTitle','download','bdTitle','bdOk','bdCancel','how'].forEach(k=>{ e[k]=g(k,e[k]); });
+  ['today','bday','spin','follow','prev','next','wallMode','wallSave','tonantzin','cardTitle','download','bdTitle','bdOk','bdCancel','how'].forEach(k=>{ e[k]=g(k,e[k]); });
   e.posterHead=e.brand.toUpperCase(); ['trecena','veintena','year','cycle','god','dir'].forEach(k=>{ e.facts[k]=g('f.'+k,e.facts[k]); });
   T.en=e; lang='en';
   let rtl=['ar','he','fa','ur','ps','sd','yi','dv','ug'].includes(L.c.split('-')[0]); try{ const td=new Intl.Locale(L.c); const d=(td.getTextInfo?td.getTextInfo():td.textInfo||{}).direction; if(d) rtl=d==='rtl'; }catch(e2){}
@@ -564,7 +568,7 @@ async function startLang(auto){
 }
 
 /* ---------- Inicio ---------- */
-buildBig(); buildSmalls(); applyLang(); if(new URLSearchParams(location.search).has('wallpaper')) document.body.classList.add('wall','themed'),$('#wallClose').hidden=false; render();
+buildBig(); buildSmalls(); applyLang(); if(new URLSearchParams(location.search).has('wallpaper')) document.body.classList.add('wall','themed'),$('#wallClose').hidden=false,$('#wallTon').hidden=false; render();
 if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>render());
 window.__ctx={get lang(){return lang},get cur(){return cur},compute,moonInfo};
 })();

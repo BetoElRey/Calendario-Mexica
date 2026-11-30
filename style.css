@@ -95,6 +95,8 @@ dialog input{width:100%;max-width:none}
 
 #wallClose{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;z-index:20;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(15,11,9,.6);color:var(--muted);font-size:1rem;opacity:.35;cursor:pointer}
 #wallClose:hover{opacity:1}
+#wallTon{position:fixed;top:max(10px,env(safe-area-inset-top));right:60px;z-index:20;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(15,11,9,.6);color:var(--muted);font:500 .85rem var(--sans);opacity:.45;cursor:pointer}
+#wallTon:hover,#wallTon.active{opacity:1}#wallTon.active{border-color:var(--gold);color:var(--gold2)}
 body.wall .top,body.wall .hero,body.wall .controls,body.wall .facts,body.wall .cardsec,body.wall .how,body.wall .pglyph{display:none}
 body.wall main{padding:0 10px;max-width:640px;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
 body.wall .stage{display:flex;flex-direction:column-reverse;margin:0;gap:6px}
