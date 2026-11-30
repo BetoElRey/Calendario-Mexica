@@ -266,10 +266,10 @@ function renderSky(){
 let first=true;
 // Temas por signo del día (cae en default/Tonantzin si aún no hay imagen) / Per-day-sign themes, default (Tonantzin) fallback
 const THEMES=new Set(['default','cipactli','ehecatl','calli','cuetzpalin','coatl','miquiztli','mazatl','tochtli','atl','itzcuintli','ozomahtli','malinalli','acatl','ocelotl','cuauhtli','cozcacuauhtli','ollin','tecpatl','quiahuitl','xochitl']);
-let tonOn=false; try{ tonOn=localStorage.getItem('cm_theme')==='tonantzin'; }catch(e){}
+let tonOn=new URLSearchParams(location.search).get('tema')==='tonantzin';
 function themeUrl(id){ if(tonOn) id='default'; return 'img/theme/'+(THEMES.has(id)?id:'default')+'.jpg'; }
 function syncTon(){ ['#themeTon','#wallTon'].forEach(q=>{ const b=$(q); if(b){ b.classList.toggle('active',tonOn); b.setAttribute('aria-pressed',String(tonOn)); } }); const w=$('#wallTon'); if(w) w.textContent=(tonOn?'✓ ':'')+'Tonantzin'; }
-function toggleTon(){ tonOn=!tonOn; try{ tonOn?localStorage.setItem('cm_theme','tonantzin'):localStorage.removeItem('cm_theme'); }catch(e){} syncTon(); render(); }
+function toggleTon(){ tonOn=!tonOn; try{ const u=new URL(location.href); tonOn?u.searchParams.set('tema','tonantzin'):u.searchParams.delete('tema'); history.replaceState(null,'',u); }catch(e){} syncTon(); render(); }
 let themeNow='';
 function applyTheme(id){ const u=themeUrl(id); if(u===themeNow) return; themeNow=u; const i=new Image(); i.onload=()=>{ if(themeNow===u) document.body.style.setProperty('--theme',`url(${u})`); }; i.src=u; }
 function render(extraTurns=0){
