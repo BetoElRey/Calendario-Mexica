@@ -28,11 +28,11 @@ function fix(l){
 }
 Object.defineProperty(window,'CREDIT',{value:Object.freeze({...CREDIT,line,names,fixLabel:fix}),writable:false,configurable:false});
 
-const CSS = `#credit{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:5;text-align:center;padding:22px 16px 30px;border-top:1px solid var(--line,#3a2c22);color:#d9c9a8;font:500 .95rem "DM Sans",system-ui,sans-serif;letter-spacing:.02em}
+const CSS = `#credit{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:5;box-sizing:border-box;width:100%;text-align:center;text-wrap:balance;padding:24px 16px calc(28px + env(safe-area-inset-bottom));margin:0 auto;border-top:1px solid var(--line,#3a2c22);color:#d9c9a8;font:500 .95rem/1.4 "DM Sans",system-ui,sans-serif;letter-spacing:.02em}
 #credit b{color:#d9a94f;font-weight:600}
 #credit a{color:#9ff0e0}
-#credit .cr-sub{display:block;margin-top:4px;font-size:.8rem;color:#a8946a}
-body.wall #credit{position:fixed!important;left:0;right:0;bottom:max(4px,env(safe-area-inset-bottom));padding:0;border:0;background:none;font-size:.68rem;color:rgba(243,230,196,.85);text-shadow:0 1px 2px #000;pointer-events:none}
+#credit .cr-sub{display:block;margin:6px 0 0;font-size:.8rem;color:#a8946a}
+body.wall #credit{position:fixed!important;left:50%;right:auto;width:max-content;max-width:calc(100% - 24px);transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));padding:4px 12px;border:1px solid rgba(217,169,79,.55);border-radius:999px;background:rgba(10,14,20,.78);font-size:.62rem;line-height:1.3;white-space:nowrap;color:rgba(243,230,196,.95);text-shadow:none;pointer-events:none}
 body.wall #credit .cr-sub{display:none}`;
 
 let el=null, st=null, last='', lastH='';
