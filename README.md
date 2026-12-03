@@ -58,6 +58,10 @@ Abre `index.html` desde un servidor web (por ejemplo GitHub Pages). · Serve the
 
 Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Soil data: ISRIC SoilGrids.
 
+## Privacidad · Privacy
+
+No accounts, ads or tracking of people. Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal data); the wallpaper mode is not counted. / Las visitas se cuentan de forma anónima con GoatCounter, sin cookies ni datos personales.
+
 ## Autoría · Authorship
 
 © 2026 BetoElRey. Ver · See [NOTICE](NOTICE).
