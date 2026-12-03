@@ -9,6 +9,7 @@ const FT={
   milpa:'La milpa de hoy',stage:{prep:'Preparar la tierra',sow:'Sembrar',dry:'Esperar la lluvia',grow:'Crece la milpa',ripen:'Madura el fruto',harvest:'Cosecha',store:'Guardar el grano',rest:'Descanso'},
   moonT:'Luna de siembra',moonQ:['Luna creciente: hojas (lechuga, espinaca, hierbas).','Antes de luna llena: frutos sobre la tierra (maíz, frijol, calabaza, jitomate).','Luna menguante: raíces y bulbos (papa, zanahoria, cebolla).','Últimos días de la luna: descansar, deshierbar, podar y hacer composta.'],
   moonNote:'Tradición de almanaque; no está comprobado científicamente.',
+  upd:'Clima actualizado a las',moved:'¿Estás en otro lugar? Toca «Usar mi ubicación»; si no, tu lugar guardado no cambia y no se usa el GPS en segundo plano.',
   units:'°C / °F',wx:{0:'Despejado',1:'Poco nublado',3:'Nublado',45:'Niebla',51:'Llovizna',61:'Lluvia',71:'Nieve',80:'Chubascos',95:'Tormenta'},
   note:'Pronóstico real de Open-Meteo. Las veintenas y los textos agrícolas describen el centro de México (síntesis aproximada de fuentes coloniales). En otros lugares, tus propios datos y registros (Mi parcela y Ajustes y aprendizaje) enseñan a la app qué funciona y qué no en tu zona.'},
  en:{title:'Field and weather',sub:'The calendar also guided sowing and harvest. This joins the Mexica milpa, the almanac planting Moon and the weather where you are.',
@@ -19,6 +20,7 @@ const FT={
   milpa:'Today in the milpa',stage:{prep:'Prepare the soil',sow:'Sowing',dry:'Waiting for rain',grow:'The milpa grows',ripen:'Fruit ripens',harvest:'Harvest',store:'Store the grain',rest:'Rest'},
   moonT:'Planting Moon',moonQ:['Waxing Moon: leafy crops (lettuce, spinach, herbs).','Before the full Moon: fruiting crops above ground (maize, beans, squash, tomatoes).','Waning Moon: roots and bulbs (potato, carrot, onion).','Last days of the Moon: rest, weed, prune and compost.'],
   moonNote:'Almanac tradition; not scientifically proven.',
+  upd:'Weather updated at',moved:'Somewhere else now? Tap “Use my location”; otherwise your saved place stays and GPS is never used in the background.',
   units:'°C / °F',wx:{0:'Clear',1:'Partly cloudy',3:'Cloudy',45:'Fog',51:'Drizzle',61:'Rain',71:'Snow',80:'Showers',95:'Storm'},
   note:'Live forecast from Open-Meteo. The veintena and farming texts describe central Mexico (an approximate summary of colonial sources). Anywhere else, your own data and records (My plot and Settings and learning) teach the app what works and what does not in your area.'}
 };
@@ -47,7 +49,7 @@ const NEMO=['rest','Cinco días baldíos: el campo descansa y no se empieza nada
 const STAGE_COL={prep:'#8a6a3a',sow:'#c9a23a',dry:'#b86a2a',grow:'#3aa86a',ripen:'#e0a02a',harvest:'#d63a2a',store:'#7a5ad0',rest:'#4a6a8a'};
 const ctx=()=>window.__ctx; const $=s=>document.querySelector(s);
 const escF=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let loc=null, wx=null, frost=null, unitF=null;
+let loc=null, wx=null, frost=null, unitF=null, wxAt=0;
 const Q=new URLSearchParams(location.search), MEM={};
 if(Q.has('lat')&&Q.has('lon')) loc={name:(Q.get('n')||'').slice(0,60),lat:+Q.get('lat'),lon:+Q.get('lon'),cc:(Q.get('cc')||'').replace(/[^A-Za-z]/g,'').slice(0,2)};
 if(loc&&!(isFinite(loc.lat)&&isFinite(loc.lon)&&Math.abs(loc.lat)<=90&&Math.abs(loc.lon)<=180)) loc=null;
@@ -92,7 +94,7 @@ async function getWx(){
     const j=await r.json(), d=j.daily, k=d.time.length-7, cut={}; for(const key of Object.keys(d)) cut[key]=d[key].slice(k);
     const hi=j.hourly.time.indexOf(j.current.time.slice(0,13)+':00');
     const sh=d.sunshine_duration.slice(0,k).filter(x=>x!=null), dh=d.daylight_duration.slice(0,k).filter(x=>x!=null); const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length/3600:null;
-    wx={elev:j.elevation,sunH:avg(sh),dayH:avg(dh),current:j.current,daily:cut,pastRain:d.precipitation_sum.slice(0,k).reduce((x,y)=>x+(y||0),0),pastDays:k,soilT:hi>=0?j.hourly.soil_temperature_6cm[hi]:null,soilM:hi>=0?j.hourly.soil_moisture_3_to_9cm[hi]:null}; }catch(e){ wx='err'; }
+    wxAt=Date.now(); wx={elev:j.elevation,sunH:avg(sh),dayH:avg(dh),current:j.current,daily:cut,pastRain:d.precipitation_sum.slice(0,k).reduce((x,y)=>x+(y||0),0),pastDays:k,soilT:hi>=0?j.hourly.soil_temperature_6cm[hi]:null,soilM:hi>=0?j.hourly.soil_moisture_3_to_9cm[hi]:null}; }catch(e){ wx='err'; }
 }
 let soil=null;
 async function getSoil(){
@@ -102,6 +104,13 @@ async function getSoil(){
     soil=(o.clay==null&&o.sand==null&&o.phh2o==null)?'none':{clay:o.clay,sand:o.sand,ph:o.phh2o,soc:o.soc}; }catch(e){ soil='none'; }
   MEM[key]=soil;
 }
+let wxBusy=false;
+/* Al volver a la página: solo refresca el clima si tiene más de 1 hora. No usa el GPS ni corre en segundo plano. */
+document.addEventListener('visibilitychange',async()=>{
+  if(document.visibilityState!=='visible'||!loc||wxBusy||!wxAt||Date.now()-wxAt<3600e3) return;
+  wxBusy=true; const keep=wx, keepAt=wxAt;
+  try{ await getWx(); if(wx==='err'||!wx){ wx=keep; wxAt=keepAt; } renderField(); }finally{ wxBusy=false; }
+});
 async function setLoc(l){ loc=l; if(unitF===null){ unitF=l.cc==='US'; } saveURL(); frost=null; renderField(); await Promise.all([getWx(),getFrost(),getSoil()]); renderField(); }
 function renderField(){
   const root=$('#field'); if(!root) return; const T=FL(); const c=ctx().compute(ctx().cur.y,ctx().cur.m,ctx().cur.d);
@@ -127,7 +136,7 @@ function renderField(){
     <article class="fcard"><h3>${T.week}</h3>${wh}${loc?`<h4>${T.frost}</h4>${fh}`:''}</article>
     <article class="fcard"><h3>${T.milpa}</h3><div class="stagebadge" style="background:${STAGE_COL[stage]}">${T.stage[stage]}</div><p><b>${vn}</b></p><p>${ctx().lang==='en'?en:es}</p><div class="stagebar" aria-hidden="true">${bar}</div>
      <h4>${T.moonT}</h4><p>${T.moonQ[q]}</p><p class="fine">${T.moonNote}</p></article>
-   </div><p class="fine">${T.note}</p>`;
+   </div><p class="fine">${T.note}</p>${wxAt?`<p class="fine">${T.upd} ${new Date(wxAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}. ${T.moved}</p>`:''}`;
   $('#useLoc').onclick=()=>{ if(!navigator.geolocation){ alert('No geolocation'); return; }
     navigator.geolocation.getCurrentPosition(async p=>{ const lat=p.coords.latitude, lon=p.coords.longitude; let name='', cc='';
       try{ const r=await fetch(`https://api.bigdatacloud.net/data/reverse-client?latitude=${lat}&longitude=${lon}&localityLanguage=${ctx().lang==='en'?'en':'es'}`); const j=await r.json(); name=j.city||j.locality||j.principalSubdivision||''; cc=j.countryCode||''; }catch(e){}
