@@ -60,7 +60,7 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Soil data
 
 ## Privacidad · Privacy
 
-No accounts, ads or tracking of people. Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal data); the wallpaper mode is not counted. / Las visitas se cuentan de forma anónima con GoatCounter, sin cookies ni datos personales.
+No accounts, ads or tracking of people. Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal data); the wallpaper mode is not counted. The counter is a six-month trial, to be reviewed on 2 June 2027 and removed if it is not needed. / Las visitas se cuentan de forma anónima con GoatCounter, sin cookies ni datos personales. Es una prueba de seis meses, con revisión el 2 de junio de 2027.
 
 ## Autoría · Authorship
 

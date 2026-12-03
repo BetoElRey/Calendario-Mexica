@@ -254,3 +254,6 @@ body.wall .intro{display:none}
 .intro{background:rgba(12,8,6,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
 .panel .detail,.panel .gdate{text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .hero .eyebrow{text-shadow:0 1px 6px rgba(0,0,0,.8)}
+
+/* Esta página ya es oscura: evita que el modo oscuro forzado del navegador aclare los discos (ej. el engranaje superior izquierdo) */
+html{color-scheme:dark}
