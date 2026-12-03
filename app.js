@@ -375,6 +375,8 @@ const imgCache={};
 function loadImg(id){ return imgCache[id]||(imgCache[id]=new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=`img/${id}.png`;})); }
 const cv=$('#poster'), ctx=cv.getContext('2d');
 function rng(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)%4294967296; return s/4294967296; }; }
+const PM={gold:new Image(),dark:new Image()}; PM.gold.crossOrigin='anonymous'; PM.dark.crossOrigin='anonymous'; PM.gold.src='img/perry-mark-gold.svg'; PM.dark.src='img/perry-mark-dark.svg';
+function markOk(im){ return !!(window.CREDIT&&CREDIT.hasMark&&im.complete&&im.naturalWidth); }
 function fitText(str,x,y,maxW,font,size,color,align='center',weight=''){
   let sz=size; ctx.fillStyle=color; ctx.textAlign=align;
   do { ctx.font=`${weight} ${sz}px ${font}`; sz-=2; } while(ctx.measureText(str).width>maxW && sz>10);
@@ -425,7 +427,8 @@ async function drawPoster(c,nm){
   ctx.fillStyle='#c0301f'; ctx.fillRect(100,H-162,W-200,3);
   fitText(T[lang].brand,160,H-108,380,serif,32,'#1c120d','left','500');
   fitText(fmtDate(cur),W-100,H-108,420,sans,24,'#6b2a1a','right','600');
-  fitText(window.CREDIT?CREDIT.line():'Creación de BetoElRey',W/2,H-76,820,sans,20,'#6b2a1a','center','600');
+  { const mk=markOk(PM.dark), mh=26, gap=10, off=mk?(mh+gap)/2:0; fitText(window.CREDIT?CREDIT.line():'Creación de BetoElRey',W/2+off,H-76,820-(mk?mh+gap:0),sans,20,'#6b2a1a','center','600');
+    if(mk){ const tw=ctx.measureText(window.CREDIT.line()).width; ctx.drawImage(PM.dark,W/2+off-tw/2-gap-mh,H-76-mh+5,mh*740/712,mh); } }
   ctx.beginPath(); ctx.arc(116,H-116,22,0,7); ctx.strokeStyle='#c0301f'; ctx.lineWidth=3; ctx.stroke(); ctx.beginPath(); ctx.arc(116,H-116,8,0,7); ctx.fillStyle='#c0301f'; ctx.fill();
   cv.setAttribute('aria-label',`${nm.heading}. ${nm.line2}. ${nm.detail}`);
 }
@@ -449,7 +452,7 @@ function updateCard(c,nm){
    <div class="dc-desc">${nm.desc}</div>
    <div class="dc-meta">${nm.meta}</div>
    <div class="dc-foot"><span>${T[lang].brand}</span><span>${fmtDate(cur)}</span></div>
-   <div class="dc-credit">${window.CREDIT?CREDIT.line():'Creación de BetoElRey'}</div>`;
+   <div class="dc-credit"><span>${window.CREDIT?CREDIT.line():'Creación de BetoElRey'}</span>${window.CREDIT&&CREDIT.hasMark?'<img class="dc-mark" src="img/perry-mark-dark.svg" alt="">':''}</div>`;
   const pg=$('#panelGlyph'); pg.src=`img/${S.id}.png`; pg.alt=S.es;
 }
 
@@ -481,7 +484,7 @@ async function saveWallpaper(){
   const gr=x.createLinearGradient(0,py+40,0,py+140); gr.addColorStop(0,'#f3e6c4'); gr.addColorStop(1,'#a8946a'); x.fillStyle=gr; x.fillText(nm.heading,W/2,py+135);
   x.fillStyle='#d9c9a8'; x.font='italic 400 56px Newsreader, Georgia, serif'; x.fillText(nm.line2,W/2,py+215);
   x.fillStyle='#d9a94f'; x.font='600 38px "DM Sans", system-ui, sans-serif'; x.fillText(fmtDate(cur),W/2,py+280);
-  x.font='600 30px "DM Sans", system-ui, sans-serif'; x.lineWidth=6; x.strokeStyle='rgba(0,0,0,.75)'; const crl=window.CREDIT?CREDIT.line():'Creación de BetoElRey'; x.strokeText(crl,W/2,H-40); x.fillStyle='#f3e6c4'; x.fillText(crl,W/2,H-40);
+  x.font='600 30px "DM Sans", system-ui, sans-serif'; x.lineWidth=6; x.strokeStyle='rgba(0,0,0,.75)'; const crl=window.CREDIT?(CREDIT.lineOne?CREDIT.lineOne():CREDIT.line()):'Creación de BetoElRey'; { const mk=markOk(PM.gold), mh=38, gap=12; let fs=30; do{ x.font=`600 ${fs}px "DM Sans", system-ui, sans-serif`; fs-=2; }while(x.measureText(crl).width>W-120-(mk?mh+gap:0)&&fs>14); const tw=x.measureText(crl).width, tot=tw+(mk?mh+gap:0), x0=(W-tot)/2; const al=x.textAlign; x.textAlign='left'; x.strokeText(crl,x0,H-40); x.fillStyle='#f3e6c4'; x.fillText(crl,x0,H-40); if(mk){ x.shadowColor='rgba(0,0,0,.9)'; x.shadowBlur=8; x.drawImage(PM.gold,x0+tw+gap,H-40-mh+8,mh*740/712,mh); x.shadowBlur=0; } x.textAlign=al; }
   cv2.toBlob(b=>{ if(!b) return; deliverPng(b,`fondo-mexica-${toInput(cur)}.png`); },'image/png');
 }
 $('#themeTon').onclick=toggleTon; $('#wallTon').onclick=toggleTon;

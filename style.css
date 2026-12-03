@@ -215,7 +215,7 @@ html.nosroll,html.nosroll body{overflow:hidden;overscroll-behavior:none}
 #notesBody p{margin:0 0 10px}
 .datepick #sb-selD{flex:0 0 64px;padding-right:20px}.datepick #sb-selM{flex:1 1 110px}.datepick #sb-selY{flex:0 0 86px;padding-right:20px}.datepick .selbtn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.dc-credit{width:100%;text-align:center;margin-top:1.2cqw;font:600 2.3cqw var(--sans);color:#6b2a1a;letter-spacing:.04em}
+.dc-credit{width:100%;text-align:center;display:flex;align-items:center;justify-content:center;gap:1.2cqw;flex-wrap:wrap;margin-top:1.2cqw;font:600 2.3cqw var(--sans);color:#6b2a1a;letter-spacing:.04em}
 
 /* ===== Pulido de diseño: zona segura, fondo, piedra, enlaces, introducción ===== */
 :root{--link:#ffd98a;--link-hover:#fff0c4;--bg-dim:.7}
@@ -257,3 +257,5 @@ body.wall .intro{display:none}
 
 /* Esta página ya es oscura: evita que el modo oscuro forzado del navegador aclare los discos (ej. el engranaje superior izquierdo) */
 html{color-scheme:dark}
+
+.dc-credit .dc-mark{height:3.4cqw;width:auto;flex:none}
