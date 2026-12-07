@@ -1,0 +1,45 @@
+/* ---------- Barra de navegación y paneles: Acerca de, Visión, Potencial, Creador ----------
+   Textos en español e inglés. En náhuatl se muestra el español hasta que una persona hablante revise la traducción. */
+(function(){
+const $=s=>document.querySelector(s);
+const X={
+ es:{nav:'Secciones',cal:'Calendario',about:'Qué es',vision:'Visión',potential:'Potencial',creator:'Creador',
+  aboutT:'Acerca de este calendario',
+  aboutB:'<p>Este es un calendario mexica vivo y gratuito. Muestra la fecha de hoy en las dos cuentas que los mexicas llevaban juntas, el tōnalpōhualli de 260 días y el xiuhpōhualli de 365, y te deja moverte a cualquier fecha para ver su signo, su número y su trecena.</p><p>Está en náhuatl, español de México e inglés. No pide cuenta, no vende nada y no sigue a nadie.</p>',
+  visionT:'Visión',
+  visionB:'<p>Que cualquier persona pueda usar este calendario y que, entre todas, ayudemos a que la tierra se regenere y se reproduzca en ciclos sin fin, para las generaciones que vienen.</p><p>Los mexicas veían el tiempo como un ciclo que vuelve, ligado a la siembra, la lluvia y la cosecha. Este proyecto quiere recordar esa mirada con respeto y ponerla al servicio del cuidado de la tierra.</p>',
+  potT:'Potencial',
+  potB:'<ul><li>Fondo de pantalla vivo para el teléfono que cambie cada día.</li><li>Más idiomas y revisión de los textos por personas hablantes.</li><li>Material para escuelas y comunidades.</li><li>Una sección con tu signo de día, contada como la veían los mexicas.</li><li>Un lugar sencillo para enviar correcciones e ideas.</li></ul>',
+  creT:'Creador',
+  creB:'<p>Creación de BetoElRey y Perry, asistente de IA.</p><p class="fine">Este espacio queda reservado para contar más sobre quién hace el proyecto. Próximamente.</p>',
+  nahNote:'Texto en náhuatl: pendiente de revisión por una persona hablante.'},
+ en:{nav:'Sections',cal:'Calendar',about:'About',vision:'Vision',potential:'Potential',creator:'Creator',
+  aboutT:'About this calendar',
+  aboutB:'<p>This is a living, free Mexica calendar. It shows today\'s date in the two counts the Mexica kept together, the 260-day tōnalpōhualli and the 365-day xiuhpōhualli, and lets you move to any date to see its sign, number and trecena.</p><p>It is in Náhuatl, Mexican Spanish and English. It asks for no account, sells nothing and follows no one.</p>',
+  visionT:'Vision',
+  visionB:'<p>That anyone can use this calendar, and that together we help the land regenerate and reproduce in endless cycles, for the generations to come.</p><p>The Mexica saw time as a cycle that returns, tied to planting, rain and harvest. This project aims to remember that outlook with respect and put it to the service of caring for the land.</p>',
+  potT:'Potential',
+  potB:'<ul><li>A live phone wallpaper that changes every day.</li><li>More languages, with the texts reviewed by speakers.</li><li>Material for schools and communities.</li><li>A section with your day sign, told the way the Mexica saw it.</li><li>A simple place to send corrections and ideas.</li></ul>',
+  creT:'Creator',
+  creB:'<p>Created by BetoElRey and Perry, AI assistant.</p><p class="fine">This space is reserved to say more about who makes the project. Coming soon.</p>',
+  nahNote:''}
+};
+const KEYS=[['about','aboutT','aboutB'],['vision','visionT','visionB'],['potential','potT','potB'],['creator','creT','creB']];
+const nav=document.createElement('nav'); nav.id='siteNav'; nav.className='sitenav';
+const top=document.querySelector('header.top'); if(top) top.insertAdjacentElement('afterend',nav);
+const wrap=document.createElement('section'); wrap.id='siteInfo'; wrap.className='field siteinfo';
+const main=document.querySelector('main'), cs=document.querySelector('.cardsec');
+if(main) main.insertBefore(wrap,cs||null);
+function L(){ const l=(window.__ctx&&window.__ctx.lang)||'es'; return l==='en'?'en':'es'; }
+function render(){
+  const l=L(), t=X[l], nah=(window.__ctx&&window.__ctx.lang)==='nah';
+  nav.setAttribute('aria-label',t.nav);
+  nav.innerHTML=`<a href="#top" data-k="cal">${t.cal}</a>`+KEYS.map(k=>`<a href="#info-${k[0]}" data-k="${k[0]}">${t[k[0]]}</a>`).join('');
+  wrap.innerHTML=KEYS.map(k=>`<article class="infoblock" id="info-${k[0]}"><h2>${t[k[1]]}</h2>${t[k[2]]}</article>`).join('')+(nah&&t.nahNote?`<p class="fine">${t.nahNote}</p>`:'');
+}
+nav.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; e.preventDefault();
+  const id=a.getAttribute('href').slice(1); const el=id==='top'?document.body:document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); });
+const seg=$('#langSeg'); if(seg) new MutationObserver(render).observe(seg,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
+render();
+})();
