@@ -259,3 +259,12 @@ body.wall .intro{display:none}
 html{color-scheme:dark}
 
 .dc-credit .dc-mark{height:3.4cqw;width:auto;flex:none}
+
+/* Barra de navegación y paneles de información */
+.sitenav{display:flex;gap:8px;overflow-x:auto;justify-content:safe center;padding:10px clamp(24px,7vw,48px);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sitenav::-webkit-scrollbar{display:none}
+.sitenav a{flex:none;padding:8px 14px;border:1px solid var(--line);border-radius:999px;color:#d9a94f;text-decoration:none;font:500 14px var(--sans);background:rgba(15,11,9,.55);min-height:36px;display:inline-flex;align-items:center}
+.sitenav a:hover,.sitenav a:focus-visible{background:rgba(217,169,79,.18);outline:2px solid #d9a94f;outline-offset:1px}
+.siteinfo .infoblock{margin:0 0 22px;scroll-margin-top:70px}
+.siteinfo .infoblock ul{padding-left:1.2em;line-height:1.55}
+body.wall .sitenav,body.wall .siteinfo{display:none}
