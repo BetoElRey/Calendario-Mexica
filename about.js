@@ -1,11 +1,13 @@
-/* ---------- Barra de navegación y paneles: Acerca de, Visión, Potencial, Creador ----------
+/* ---------- Barra de navegación y paneles: Acerca de, Dioses, Visión, Potencial, Creador ----------
    Textos en español e inglés. En náhuatl se muestra el español hasta que una persona hablante revise la traducción. */
 (function(){
 const $=s=>document.querySelector(s);
 const X={
- es:{nav:'Secciones',cal:'Calendario',about:'Qué es',vision:'Visión',potential:'Potencial',creator:'Creador',
+ es:{nav:'Secciones',cal:'Calendario',about:'Qué es',gods:'Dioses · Tēteoh',vision:'Visión',potential:'Potencial',creator:'Creador',
   aboutT:'Acerca de este calendario',
   aboutB:'<p>Este es un calendario mexica vivo y gratuito. Muestra la fecha de hoy en las dos cuentas que los mexicas llevaban juntas, el tōnalpōhualli de 260 días y el xiuhpōhualli de 365, y te deja moverte a cualquier fecha para ver su signo, su número y su trecena.</p><p>Está en náhuatl, español de México e inglés. No pide cuenta, no vende nada y no sigue a nadie.</p>',
+  godsT:'Dioses · Tēteoh',
+  godsB:'<p>La palabra náhuatl <b lang="nah">teōtl</b>, en plural <b lang="nah">tēteoh</b>, suele traducirse como «dios», y también nombra lo sagrado.</p><p class="fine">Este espacio queda reservado para contar en quiénes creían los mexicas. Próximamente. Mientras tanto, el calendario ya muestra al dios que rige cada signo: búscalo como «Regente» en los datos del día.</p>',
   visionT:'Visión',
   visionB:'<p>Que cualquier persona pueda usar este calendario y que, entre todas, ayudemos a que la tierra se regenere y se reproduzca en ciclos sin fin, para las generaciones que vienen.</p><p>Los mexicas veían el tiempo como un ciclo que vuelve, ligado a la siembra, la lluvia y la cosecha. Este proyecto quiere recordar esa mirada con respeto y ponerla al servicio del cuidado de la tierra.</p>',
   potT:'Potencial',
@@ -13,9 +15,11 @@ const X={
   creT:'Creador',
   creB:'<p>Creación de BetoElRey y Perry, asistente de IA.</p><p class="fine">Este espacio queda reservado para contar más sobre quién hace el proyecto. Próximamente.</p>',
   nahNote:'Texto en náhuatl: pendiente de revisión por una persona hablante.'},
- en:{nav:'Sections',cal:'Calendar',about:'About',vision:'Vision',potential:'Potential',creator:'Creator',
+ en:{nav:'Sections',cal:'Calendar',about:'About',gods:'Gods · Tēteoh',vision:'Vision',potential:'Potential',creator:'Creator',
   aboutT:'About this calendar',
   aboutB:'<p>This is a living, free Mexica calendar. It shows today\'s date in the two counts the Mexica kept together, the 260-day tōnalpōhualli and the 365-day xiuhpōhualli, and lets you move to any date to see its sign, number and trecena.</p><p>It is in Náhuatl, Mexican Spanish and English. It asks for no account, sells nothing and follows no one.</p>',
+  godsT:'Gods · Tēteoh',
+  godsB:'<p>The Náhuatl word <b lang="nah">teōtl</b>, plural <b lang="nah">tēteoh</b>, is usually translated as “god”, and it also names what is sacred.</p><p class="fine">This space is reserved to tell who the Mexica (Aztecs) believed in. Coming soon. Meanwhile, the calendar already shows the god who rules each sign: look for “Patron” in the day\'s details.</p>',
   visionT:'Vision',
   visionB:'<p>That anyone can use this calendar, and that together we help the land regenerate and reproduce in endless cycles, for the generations to come.</p><p>The Mexica saw time as a cycle that returns, tied to planting, rain and harvest. This project aims to remember that outlook with respect and put it to the service of caring for the land.</p>',
   potT:'Potential',
@@ -24,7 +28,7 @@ const X={
   creB:'<p>Created by BetoElRey and Perry, AI assistant.</p><p class="fine">This space is reserved to say more about who makes the project. Coming soon.</p>',
   nahNote:''}
 };
-const KEYS=[['about','aboutT','aboutB'],['vision','visionT','visionB'],['potential','potT','potB'],['creator','creT','creB']];
+const KEYS=[['about','aboutT','aboutB'],['gods','godsT','godsB'],['vision','visionT','visionB'],['potential','potT','potB'],['creator','creT','creB']];
 const nav=document.createElement('nav'); nav.id='siteNav'; nav.className='sitenav';
 const top=document.querySelector('header.top'); if(top) top.insertAdjacentElement('afterend',nav);
 const wrap=document.createElement('section'); wrap.id='siteInfo'; wrap.className='field siteinfo';
