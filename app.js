@@ -373,6 +373,7 @@ setInterval(()=>{ const t=todayObj(); if(!same(t,lastToday)){ lastToday=t; if(fo
 /* ---------- Ficha (canvas) ---------- */
 const imgCache={};
 function loadImg(id){ return imgCache[id]||(imgCache[id]=new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src=`img/${id}.png`;})); }
+let obsP; function loadObsidian(){ return obsP||(obsP=new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src='img/obsidian.jpg';})); }
 const cv=$('#poster'), ctx=cv.getContext('2d');
 function rng(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)%4294967296; return s/4294967296; }; }
 const PM={gold:new Image(),dark:new Image()}; PM.gold.crossOrigin='anonymous'; PM.dark.crossOrigin='anonymous'; PM.gold.src='img/perry-mark-gold.svg'; PM.dark.src='img/perry-mark-dark.svg';
@@ -386,32 +387,30 @@ let drawToken=0;
 async function drawPoster(c,nm){
   const token=++drawToken;
   const ids=[SIGNS[c.sign].id,...c.trecenaSigns.map(i=>SIGNS[i].id)];
-  const imgs=await Promise.all([...new Set(ids)].map(loadImg));
+  const [obs,...imgs]=await Promise.all([loadObsidian(),...[...new Set(ids)].map(loadImg)]);
   try{ await document.fonts.load('italic 40px Newsreader'); await document.fonts.load('500 40px Newsreader'); await document.fonts.load('600 20px "DM Sans"'); }catch(e){}
   if(token!==drawToken) return;
   const W=1080,H=1350, map={}; [...new Set(ids)].forEach((id,i)=>map[id]=imgs[i]);
-  // papel
-  const g=ctx.createRadialGradient(W/2,H/2,200,W/2,H/2,900); g.addColorStop(0,'#f0e3c8'); g.addColorStop(1,'#dcc79d');
-  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
-  const r=rng(7); for(let i=0;i<5000;i++){ ctx.fillStyle=`rgba(${90+r()*40|0},${60+r()*30|0},30,${r()*0.05})`; ctx.fillRect(r()*W,r()*H,1+r()*2.5,1+r()*2.5); }
-  ctx.strokeStyle='rgba(120,85,45,.18)'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(0,H*.5);ctx.lineTo(W,H*.5);ctx.moveTo(W*.5,0);ctx.lineTo(W*.5,H);ctx.stroke();
+  // espejo de obsidiana
+  ctx.fillStyle='#0a0b0d'; ctx.fillRect(0,0,W,H);
+  if(obs) ctx.drawImage(obs,0,0,W,H);
   // marco
-  ctx.strokeStyle='#c0301f'; ctx.lineWidth=7; ctx.strokeRect(44,44,W-88,H-88);
+  ctx.strokeStyle='#8f2a1c'; ctx.lineWidth=7; ctx.strokeRect(44,44,W-88,H-88); ctx.strokeStyle='rgba(217,169,79,.55)';
   ctx.lineWidth=2; ctx.strokeRect(60,60,W-120,H-120);
   const serif='Newsreader, Georgia, serif', sans='"DM Sans", system-ui, sans-serif';
   ctx.textBaseline='alphabetic';
-  fitText(T[lang].posterHead,W/2,128,700,sans,26,'#c0301f','center','600'); 
+  fitText(T[lang].posterHead,W/2,128,700,sans,26,'#f0705a','center','600'); 
   // letter spacing hack: use canvas letterSpacing when available
   // tira de la trecena
   const sz=62, gap=8, total=13*sz+12*gap, x0=(W-total)/2, y0=170;
-  ctx.fillStyle='#c0301f'; ctx.fillRect(x0-8,y0-14,total+16,3); ctx.fillRect(x0-8,y0+sz+10,total+16,3);
+  ctx.fillStyle='#b9382a'; ctx.fillRect(x0-8,y0-14,total+16,3); ctx.fillRect(x0-8,y0+sz+10,total+16,3);
   c.trecenaSigns.forEach((si,i)=>{ const im=map[SIGNS[si].id]; const x=x0+i*(sz+gap);
-    if(i===c.num-1){ ctx.fillStyle='rgba(192,48,31,.18)'; ctx.fillRect(x-4,y0-6,sz+8,sz+12); ctx.strokeStyle='#c0301f'; ctx.lineWidth=3; ctx.strokeRect(x-4,y0-6,sz+8,sz+12); }
+    if(i===c.num-1){ ctx.strokeStyle='#f2c667'; ctx.lineWidth=3; ctx.strokeRect(x-4,y0-6,sz+8,sz+12); }
     if(im) ctx.drawImage(im,x,y0,sz,sz); });
-  fitText(nm.trLine,W/2,y0+sz+52,800,serif,28,'#6b2a1a','center','italic 400');
+  fitText(nm.trLine,W/2,y0+sz+52,800,serif,28,'#e6c48a','center','italic 400');
   // glifo principal
-  const gs=380, gx=(W-gs)/2, gy=330; const im=map[SIGNS[c.sign].id];
-  if(im){ ctx.shadowColor='rgba(60,30,10,.25)'; ctx.shadowBlur=24; ctx.shadowOffsetY=8; ctx.drawImage(im,gx,gy,gs,gs); ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0; }
+  const gs=c.num>10?336:380, gx=(W-gs)/2, gy=330; const im=map[SIGNS[c.sign].id];
+  if(im){ ctx.shadowColor='rgba(0,0,0,.8)'; ctx.shadowBlur=24; ctx.shadowOffsetY=8; ctx.drawImage(im,gx,gy,gs,gs); ctx.shadowColor='transparent'; ctx.shadowBlur=0; ctx.shadowOffsetY=0; }
   // puntos
   const n=c.num, nb=Math.floor(n/5), nd=n%5, dg=52, dr=19, bwid=4*dg-24, bht=30; let dy=gy+gs+34;
   ctx.lineWidth=3; ctx.strokeStyle='#2a0d08'; let yy=dy;
@@ -419,17 +418,17 @@ async function drawPoster(c,nm){
   for(let k=0;k<nb;k++){ ctx.beginPath(); ctx.roundRect(W/2-bwid/2,yy,bwid,bht,10); ctx.fillStyle='#c0301f'; ctx.fill(); ctx.stroke(); yy+=bht+10; }
 
   let ty=yy+92;
-  fitText(nm.heading,W/2,ty,820,serif,100,'#1c120d','center','500');
-  fitText(nm.line2,W/2,ty+62,820,serif,50,'#c0301f','center','italic 400');
-  fitText(nm.line3,W/2,ty+108,820,serif,30,'#6b2a1a','center','italic 400');
-  fitText(nm.desc,W/2,ty+166,820,serif,34,'#2a1a10','center','400');
-  fitText(nm.meta,W/2,ty+216,880,sans,24,'#2a1a10','center','600');
-  ctx.fillStyle='#c0301f'; ctx.fillRect(100,H-162,W-200,3);
-  fitText(T[lang].brand,160,H-108,380,serif,32,'#1c120d','left','500');
-  fitText(fmtDate(cur),W-100,H-108,420,sans,24,'#6b2a1a','right','600');
-  { const mk=markOk(PM.dark), mh=26, gap=10, off=mk?(mh+gap)/2:0; fitText(window.CREDIT?CREDIT.line():'Creación de BetoElRey',W/2+off,H-76,820-(mk?mh+gap:0),sans,20,'#6b2a1a','center','600');
-    if(mk){ const tw=ctx.measureText(window.CREDIT.line()).width; ctx.drawImage(PM.dark,W/2+off-tw/2-gap-mh,H-76-mh+5,mh*740/712,mh); } }
-  ctx.beginPath(); ctx.arc(116,H-116,22,0,7); ctx.strokeStyle='#c0301f'; ctx.lineWidth=3; ctx.stroke(); ctx.beginPath(); ctx.arc(116,H-116,8,0,7); ctx.fillStyle='#c0301f'; ctx.fill();
+  fitText(nm.heading,W/2,ty,820,serif,100,'#f6ecd6','center','500');
+  fitText(nm.line2,W/2,ty+68,820,serif,50,'#f0705a','center','italic 400');
+  fitText(nm.line3,W/2,ty+114,820,serif,30,'#e6c48a','center','italic 400');
+  fitText(nm.desc,W/2,ty+166,820,serif,34,'#f6ecd6','center','400');
+  fitText(nm.meta,W/2,ty+216,880,sans,24,'#f6ecd6','center','600');
+  ctx.fillStyle='#b9382a'; ctx.fillRect(100,H-162,W-200,3);
+  fitText(T[lang].brand,160,H-108,380,serif,32,'#f6ecd6','left','500');
+  fitText(fmtDate(cur),W-100,H-108,420,sans,24,'#e6c48a','right','600');
+  { const mk=markOk(PM.gold), mh=26, gap=10, off=mk?(mh+gap)/2:0; fitText(window.CREDIT?CREDIT.line():'Creación de BetoElRey',W/2+off,H-76,820-(mk?mh+gap:0),sans,20,'#e6c48a','center','600');
+    if(mk){ const tw=ctx.measureText(window.CREDIT.line()).width; ctx.drawImage(PM.gold,W/2+off-tw/2-gap-mh,H-76-mh+5,mh*740/712,mh); } }
+  ctx.beginPath(); ctx.arc(116,H-116,22,0,7); ctx.strokeStyle='#e0b45c'; ctx.lineWidth=3; ctx.stroke(); ctx.beginPath(); ctx.arc(116,H-116,8,0,7); ctx.fillStyle='#e0b45c'; ctx.fill();
   cv.setAttribute('aria-label',`${nm.heading}. ${nm.line2}. ${nm.detail}`);
 }
 $('#download').onclick=()=>{ try{ cv.toBlob(b=>{ if(!b){ showMsg('No se pudo crear la imagen.'); return; } deliverPng(b,`calendario-mexica-${toInput(cur)}.png`); },'image/png'); }catch(e){ showMsg(String(e&&e.message||e)); } };
@@ -452,7 +451,7 @@ function updateCard(c,nm){
    <div class="dc-desc">${nm.desc}</div>
    <div class="dc-meta">${nm.meta}</div>
    <div class="dc-foot"><span>${T[lang].brand}</span><span>${fmtDate(cur)}</span></div>
-   <div class="dc-credit"><span>${window.CREDIT?CREDIT.line():'Creación de BetoElRey'}</span>${window.CREDIT&&CREDIT.hasMark?'<img class="dc-mark" src="img/perry-mark-dark.svg" alt="">':''}</div>`;
+   <div class="dc-credit"><span>${window.CREDIT?CREDIT.line():'Creación de BetoElRey'}</span>${window.CREDIT&&CREDIT.hasMark?'<img class="dc-mark" src="img/perry-mark-gold.svg" alt="">':''}</div>`;
   const pg=$('#panelGlyph'); pg.src=`img/${S.id}.png`; pg.alt=S.es;
 }
 

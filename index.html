@@ -127,7 +127,10 @@
 <script src="about.js"></script>
 <script>
 /* Conteo anónimo de visitas (GoatCounter): sin cookies ni datos personales. No cuenta el modo fondo de pantalla. */
-if(!/[?&]wallpaper/.test(location.search)){var gc=document.createElement('script');gc.async=true;gc.src='//gc.zgo.at/count.js';gc.setAttribute('data-goatcounter','https://calendario-mexica.goatcounter.com/count');document.head.appendChild(gc);}
+if(!/[?&]wallpaper/.test(location.search)){var gc=document.createElement('script');gc.async=true;gc.src='//gc.zgo.at/count.js';
+/* Solo se cuenta la página: nunca se envía lo que va en el enlace (lugar, camas, notas). */
+window.goatcounter={no_onload:true};gc.onload=function(){var g=window.goatcounter,o=g.get_data;g.get_data=function(v){var d=o(v);d.p=location.pathname;d.q='';if(d.r)d.r=String(d.r).split('?')[0];return d;};g.count();};
+gc.setAttribute('data-goatcounter','https://calendario-mexica.goatcounter.com/count');document.head.appendChild(gc);}
 </script>
 </body>
 </html>
