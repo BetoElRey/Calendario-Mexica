@@ -1,6 +1,12 @@
 {
-  "version": 11,
+  "version": 12,
   "date": "2026-12-26",
-  "es": ["Tus camas, siembras, notas, lugar e idioma se guardan solos en este aparato.", "El respaldo ahora incluye todo y se puede guardar como archivo.", "Historial más largo para tus camas y notas.", "La app te avisa cuando hay una versión nueva."],
-  "en": ["Your beds, plantings, notes, place and language are saved on this device by themselves.", "The backup now covers everything and can be saved as a file.", "A longer history for your beds and notes.", "The app tells you when there is a new version."]
+  "es": [
+    "Nueva losa de Consejos: seis pasos cortos para conocer el calendario y aprovecharlo.",
+    "Cada consejo te lleva al lugar correcto con «Muéstrame»."
+  ],
+  "en": [
+    "New Tips slab: six short steps to get to know the calendar and put it to use.",
+    "Each tip takes you to the right place with “Show Me”."
+  ]
 }

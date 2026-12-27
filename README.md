@@ -45,6 +45,7 @@ Una sección en náhuatl se agregará cuando la revise un hablante nativo. · A 
 | `field.js` | Clima, suelo, ubicación · Weather, soil, location |
 | `store.js` | Guarda en el aparato, respaldo y versión · On-device saving, backup and version |
 | `notice.js` | Avisos y versión nueva · Notices and new versions |
+| `tips.js` | Consejos para empezar · Tips to get started |
 | `version.json` | Versión publicada y sus cambios · Published version and its changes |
 | `crops.js` | Milpa y cultivos · Milpa and crops |
 | `dust.js` | Tierra que se mueve con los engranes · Dust that moves with the gears |

@@ -24,11 +24,12 @@
 </head>
 <body>
 <header class="top">
-  <button type="button" class="brand" id="menuBtn" data-testid="button-menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="16" cy="16" r="2.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.2"><path d="M16 2v4M16 26v4M2 16h4M26 16h4"/></g></svg><span id="brandName">Calendario Mexica</span><span class="mword" id="menuWord">Menú</span><svg class="marrow" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="slabs"><button type="button" class="brand" id="menuBtn" data-testid="button-menu" aria-expanded="false" aria-controls="siteNav"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="16" cy="16" r="8" fill="none" stroke="currentColor" stroke-width="1.2"/><circle cx="16" cy="16" r="2.4" fill="currentColor"/><g stroke="currentColor" stroke-width="1.2"><path d="M16 2v4M16 26v4M2 16h4M26 16h4"/></g></svg><span id="brandName">Calendario Mexica</span><span class="mword" id="menuWord">Menú</span><svg class="marrow" viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5 6 6.5 11 1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button type="button" class="brand" id="tipsBtn" data-testid="button-tips" aria-expanded="false" aria-haspopup="dialog"><span id="tipsWord">Consejos</span></button></div>
   <div class="seg" role="group" aria-label="Idioma / Language / Tlahtōlli" id="langSeg">
-    <button data-lang="nah" data-testid="lang-nah">Nāhuatl</button>
-    <button data-lang="es" data-testid="lang-es" aria-pressed="true">Español</button>
-    <button data-lang="en" data-testid="lang-en">English</button>
+    <button data-lang="nah" data-testid="lang-nah" aria-label="Nāhuatl">Nāh<span class="lrest">uatl</span></button>
+    <button data-lang="es" data-testid="lang-es" aria-label="Español" aria-pressed="true">Esp<span class="lrest">añol</span></button>
+    <button data-lang="en" data-testid="lang-en" aria-label="English">Eng<span class="lrest">lish</span></button>
     <button data-lang="x" id="langOther" data-testid="lang-other" aria-label="Otro idioma · Other language">🌐</button>
   </div>
 </header>
@@ -131,6 +132,7 @@
 <script src="crops.js"></script>
 <script src="ui.js"></script>
 <script src="about.js"></script>
+<script src="tips.js"></script>
 <script src="notice.js"></script>
 <script>
 /* Conteo anónimo de visitas (GoatCounter): sin cookies ni datos personales. No cuenta el modo fondo de pantalla. */
