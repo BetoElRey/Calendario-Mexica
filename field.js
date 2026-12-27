@@ -51,11 +51,10 @@ const STAGE_COL={prep:'#8a6a3a',sow:'#c9a23a',dry:'#b86a2a',grow:'#3aa86a',ripen
 const ctx=()=>window.__ctx; const $=s=>document.querySelector(s);
 const escF=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let loc=null, wx=null, frost=null, unitF=null, wxAt=0;
-const Q=new URLSearchParams(location.search), MEM={};
-if(Q.has('lat')&&Q.has('lon')) loc={name:(Q.get('n')||'').slice(0,60),lat:+Q.get('lat'),lon:+Q.get('lon'),cc:(Q.get('cc')||'').replace(/[^A-Za-z]/g,'').slice(0,2)};
-if(loc&&!(isFinite(loc.lat)&&isFinite(loc.lon)&&Math.abs(loc.lat)<=90&&Math.abs(loc.lon)<=180)) loc=null;
-if(Q.has('u')) unitF=Q.get('u')==='f';
-function saveURL(){ try{ const q=new URLSearchParams(location.search); if(loc){ q.set('lat',loc.lat.toFixed(3)); q.set('lon',loc.lon.toFixed(3)); q.set('n',loc.name); q.set('cc',loc.cc||''); } if(unitF!==null) q.set('u',unitF?'f':'c'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
+const MEM={};
+loc=KEEP.start('loc'); unitF=KEEP.start('unit');
+function saveURL(){ if(KEEP.ok){ let ok=true; if(loc) ok=KEEP.set('loc',loc); if(ok&&unitF!==null) ok=KEEP.set('unit',unitF); if(ok) return; }
+  try{ const q=new URLSearchParams(location.search); if(loc){ q.set('lat',loc.lat.toFixed(3)); q.set('lon',loc.lon.toFixed(3)); q.set('n',loc.name); q.set('cc',loc.cc||''); } if(unitF!==null) q.set('u',unitF?'f':'c'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 const FL=()=>FT[ctx().lang]||FT.es;
 const loc2=()=>window.__L?window.__L.c:(ctx().lang==='en'?'en-US':'es-MX');
 const tmp=c=>unitF?Math.round(c*9/5+32)+'°':Math.round(c)+'°';
@@ -139,7 +138,7 @@ function renderField(){
      <h4>${T.moonT}</h4><p>${T.moonQ[q]}</p><p class="fine">${T.moonNote}</p></article>
    </div><p class="fine">${T.note}</p>${wxAt?`<p class="fine">${T.upd} ${new Date(wxAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}. ${T.moved}</p>`:''}`;
   $('#useLoc').onclick=()=>{ if(!navigator.geolocation){ alert('No geolocation'); return; }
-    navigator.geolocation.getCurrentPosition(async p=>{ const lat=p.coords.latitude, lon=p.coords.longitude; let name='', cc='';
+    navigator.geolocation.getCurrentPosition(async p=>{ const lat=+p.coords.latitude.toFixed(2), lon=+p.coords.longitude.toFixed(2); /* cerca de 1 km: basta para el clima y no dice tu punto exacto */ let name='', cc='';
       try{ const r=await fetch(`https://api.bigdatacloud.net/data/reverse-client?latitude=${lat}&longitude=${lon}&localityLanguage=${ctx().lang==='en'?'en':'es'}`); const j=await r.json(); name=j.city||j.locality||j.principalSubdivision||''; cc=j.countryCode||''; }catch(e){}
       setLoc({name:name||`${lat.toFixed(2)}, ${lon.toFixed(2)}`,lat,lon,cc}); },()=>{ $('#locRes').innerHTML=`<li class="locempty">${ctx().lang==='en'?'Location denied. Search a place instead.':'Ubicación no permitida. Busca un lugar.'}</li>`; },{timeout:10000}); };
   $('#locForm').onsubmit=async e=>{ e.preventDefault(); const q=$('#locQ').value.trim(); if(!q) return;

@@ -27,7 +27,7 @@ const todayObj = () => { const t=new Date(); return {y:t.getFullYear(),m:t.getMo
 const same = (a,b)=>a.y===b.y&&a.m===b.m&&a.d===b.d;
 
 /* ---------- Estado ---------- */
-let lang='es', cur=todayObj(), follow=true, birthday=null;
+let lang=['es','en','nah'].includes(KEEP.start('lang'))?KEEP.start('lang'):'es', cur=todayObj(), follow=true, birthday=null;
 let angBig=0, angTre=0, angVei=0;
 
 /* ---------- Textos ---------- */
@@ -275,10 +275,10 @@ function renderSky(){
 let first=true;
 // Temas por signo del día (cae en default/Tonantzin si aún no hay imagen) / Per-day-sign themes, default (Tonantzin) fallback
 const THEMES=new Set(['default','cipactli','ehecatl','calli','cuetzpalin','coatl','miquiztli','mazatl','tochtli','atl','itzcuintli','ozomahtli','malinalli','acatl','ocelotl','cuauhtli','cozcacuauhtli','ollin','tecpatl','quiahuitl','xochitl']);
-let tonOn=new URLSearchParams(location.search).get('tema')==='tonantzin';
+let tonOn=new URLSearchParams(location.search).get('tema')==='tonantzin'||KEEP.start('ton')===true;
 function themeUrl(id){ if(tonOn) id='default'; return 'img/theme/'+(THEMES.has(id)?id:'default')+'.jpg'; }
 function syncTon(){ ['#themeTon','#wallTon'].forEach(q=>{ const b=$(q); if(b){ b.classList.toggle('active',tonOn); b.setAttribute('aria-pressed',String(tonOn)); } }); const w=$('#wallTon'); if(w) w.textContent=(tonOn?'✓ ':'')+'Tonantzin'; }
-function toggleTon(){ tonOn=!tonOn; try{ const u=new URL(location.href); tonOn?u.searchParams.set('tema','tonantzin'):u.searchParams.delete('tema'); history.replaceState(null,'',u); }catch(e){} syncTon(); render(); }
+function toggleTon(){ tonOn=!tonOn; KEEP.set('ton',tonOn); try{ const u=new URL(location.href); tonOn?u.searchParams.set('tema','tonantzin'):u.searchParams.delete('tema'); history.replaceState(null,'',u); }catch(e){} syncTon(); render(); }
 // Centro vertical del círculo en cada ilustración (fracción de la altura): ahí se acomoda la rueda grande / Circle centre per artwork
 const ART_CY={default:.4778,acatl:.5009,atl:.4986,calli:.4984,cipactli:.4964,coatl:.4974,cozcacuauhtli:.5028,cuauhtli:.4948,cuetzpalin:.498,ehecatl:.4979,itzcuintli:.4969,malinalli:.5021,mazatl:.4982,miquiztli:.4972,ocelotl:.4982,ollin:.4821,ozomahtli:.5077,quiahuitl:.499,tecpatl:.5051,tochtli:.4987,xochitl:.4979};
 const ART_AR=1670/941, GEAR_K=.288/(RB+TIP);   // el radio de la rueda grande cabe dentro del círculo (~0.30 del ancho)
@@ -374,7 +374,7 @@ function bdRefresh(){ const y=parseInt($('#bdY').value,10)||1990, m=+$('#bdM').v
 $('#bdM').addEventListener('change',bdRefresh); $('#bdY').addEventListener('change',bdRefresh);
 $('#bday').onclick=()=>{ fillBd(birthday||{y:1990,m:1,d:1}); dlg.showModal ? dlg.showModal() : dlg.setAttribute('open',''); };
 $('#bdForm').addEventListener('submit',e=>{ const v=e.submitter&&e.submitter.value; if(v==='ok'){ const y=parseInt($('#bdY').value,10); if(y>=1000&&y<=2999){ const m=+$('#bdM').value, o={y,m,d:Math.min(+$('#bdD').value,dim(y,m))}; birthday=o; setDate(o,1); } } });
-document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{ if(b.dataset.lang==='x'){ openLang(); return; } if(window.__L) clearOverlay(); lang=b.dataset.lang; applyLang(); render(); });
+document.querySelectorAll('#langSeg button').forEach(b=>b.onclick=()=>{ if(b.dataset.lang==='x'){ openLang(); return; } if(window.__L) clearOverlay(); lang=b.dataset.lang; KEEP.set('lang',lang); applyLang(); render(); });
 document.addEventListener('keydown',e=>{ if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName)||dlg.open) return; if(e.key==='ArrowLeft') setDate(addDays(cur,-1)); if(e.key==='ArrowRight') setDate(addDays(cur,1)); });
 // Actualización automática a medianoche
 let lastToday=todayObj();
@@ -559,7 +559,7 @@ function lgKeys(){ const e=T0en, f=e.facts; return [
  ['f.trecena',f.trecena],['f.veintena',f.veintena],['f.year',f.year],['f.cycle',f.cycle],['f.god',f.god],['f.dir',f.dir],['how',e.how],['inNah','In Nahuatl,']]; }
 function clearOverlay(){ window.__L=null; T.en=JSON.parse(JSON.stringify(T0en)); document.documentElement.dir='ltr'; try{ const q=new URLSearchParams(location.search); q.delete('L'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 const safeTxt=v=>String(v==null?'':v).slice(0,160).replace(/[<>]/g,'').replace(/&/g,'＆').replace(/"/g,'”');
-function safeOverlay(L){ const o={c:/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(String(L&&L.c||''))?String(L.c):'en',n:safeTxt(L&&L.n).slice(0,40),u:{}}; const u=(L&&L.u&&typeof L.u==='object')?L.u:{}; Object.keys(u).slice(0,80).forEach(k=>{ if(/^[a-zA-Z0-9_.-]{1,24}$/.test(k)) o.u[k]=safeTxt(u[k]); }); return o; }
+function safeOverlay(L){ const o={c:/^[a-z]{2,3}(-[a-z0-9]{2,8})*$/i.test(String(L&&L.c||''))?String(L.c):'en',n:safeTxt(L&&L.n).slice(0,40),u:{}}; const u=(L&&L.u&&typeof L.u==='object')?L.u:{}; Object.keys(u).slice(0,80).forEach(k=>{ if(/^[a-zA-Z0-9_.-]{1,24}$/.test(k)) o.u[k]=safeTxt(u[k]); }); const m=(L&&L.m&&typeof L.m==='object')?L.m:{}; o.m={}; SIGNS.forEach(S=>{ if(m[S.id]) o.m[S.id]=safeTxt(m[S.id]); }); return o; }
 function applyOverlay(L,silent){
   L=safeOverlay(L);
   window.__L=L; const u=L.u||{}, e=JSON.parse(JSON.stringify(T0en)), g=(k,d)=>u[k]||d;
@@ -573,7 +573,7 @@ function applyOverlay(L,silent){
   try{ const q=new URLSearchParams(location.search); q.set('L',btoa(unescape(encodeURIComponent(JSON.stringify(L)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')); history.replaceState(null,'','?'+q.toString()); }catch(e3){}
   if(!silent){ applyLang(); render(); }
 }
-try{ let q=new URLSearchParams(location.search).get('L'); if(q){ q=q.replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; const L=JSON.parse(decodeURIComponent(escape(atob(q)))); if(L&&L.c) applyOverlay(L,true); } }catch(e){}
+try{ let q=new URLSearchParams(location.search).get('L'); if(q){ q=q.replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; const L=JSON.parse(decodeURIComponent(escape(atob(q)))); if(L&&L.c){ applyOverlay(L,true); if(!KEEP.get('L')){ KEEP.set('L',window.__L); KEEP.set('lang','x'); } } } else if(KEEP.start('lang')==='x'&&KEEP.start('L')) applyOverlay(KEEP.start('L'),true); }catch(e){}
 async function mt(text,code){ const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${encodeURIComponent(code)}`); const j=await r.json(); const s=j&&j.responseData&&j.responseData.translatedText; if(!s||j.responseStatus!==200||/MYMEMORY WARNING|INVALID|PLEASE SELECT/i.test(s)) throw new Error('mt'); const ta=document.createElement('textarea'); ta.innerHTML=s; return ta.value; }
 let LG={step:1,items:[],c:'',n:''};
 function lgText(es){ return tcAll(lgText0(es),['ph','review','mach','wait','notfound','fail','note']); }
@@ -583,7 +583,7 @@ function openLang(){ LG={step:1,items:[],c:'',n:''}; drawLang(''); const d=lgDlg
 function drawLang(msg){
   const d=lgDlg(), es=(document.documentElement.lang||'es').startsWith('es')||lang==='es'||lang==='nah', x=lgText(es), N=window.__L;
   if(LG.step===1){ d.innerHTML=`<div class="lgbox"><h3>${x.title}</h3><label>${x.name}<input id="lgQ" type="text" placeholder="${x.ph}" value="${N?safeTxt(N.n):''}" autocomplete="off"></label><p class="fine" id="lgMsg">${msg||''}</p><div class="row end"><button class="pill" id="lgMan">${x.man}</button><button class="primary" id="lgAuto">${x.auto}</button><button class="pill" id="lgX">${x.close}</button></div></div>`;
-    $('#lgX').onclick=()=>d.close(); $('#lgAuto').onclick=()=>startLang(true); $('#lgMan').onclick=()=>startLang(false); }
+    $('#lgX').onclick=()=>d.close(); const own=KEEP.get('L'); if(own&&own.c&&!N){ const o=safeOverlay(own), b=document.createElement('button'); b.className='primary'; b.dataset.testid='button-saved-language'; b.textContent=(es?'Usar ':'Use ')+o.n; b.onclick=()=>{ applyOverlay(o); KEEP.set('lang','x'); d.close(); }; $('#lgMsg').after(b); } $('#lgAuto').onclick=()=>startLang(true); $('#lgMan').onclick=()=>startLang(false); }
   else { d.innerHTML=`<div class="lgbox"><h3>${LG.n?safeTxt(LG.n):x.title}</h3><p class="fine">${msg||x.review}</p><div class="lgtop"><label>${x.disp}<input id="lgDisp" value="${safeTxt(LG.n)}"></label><label>${x.code}<input id="lgCode" value="${safeTxt(LG.c)}"></label></div>
     <div class="lgrows">${LG.items.filter(i=>i.k[0]!=='m').map((i,ix)=>`<label><small>${i.src}</small><input data-k="${i.k}" value="${(i.val||'').replace(/"/g,'&quot;')}"></label>`).join('')}</div>
     <details><summary>${x.sig}</summary><div class="lgrows">${LG.items.filter(i=>i.k[0]==='m').map(i=>`<label><small>${i.src}</small><input data-k="${i.k}" value="${(i.val||'').replace(/"/g,'&quot;')}"></label>`).join('')}</div></details>
@@ -591,14 +591,14 @@ function drawLang(msg){
     $('#lgBack').onclick=()=>{ LG.step=1; drawLang(''); };
     $('#lgApply').onclick=()=>{ const u={},m={}; d.querySelectorAll('[data-k]').forEach(i=>{ const v=i.value.trim(); if(!v) return; if(i.dataset.k[0]==='m') m[i.dataset.k.slice(2)]=v; else u[i.dataset.k]=v; });
       const code=($('#lgCode').value.trim()||'en'); try{ new Intl.DateTimeFormat(code); }catch(e){ LG.c='en'; } const nm=$('#lgDisp').value.trim()||LG.n||code; let c2=code; try{ new Intl.DateTimeFormat(code); }catch(e){ c2='en'; }
-      applyOverlay({c:c2,n:nm,u,m}); d.close(); }; }
+      applyOverlay({c:c2,n:nm,u,m}); KEEP.set('L',window.__L); KEEP.set('lang','x'); d.close(); }; }
 }
 async function startLang(auto){
   const q=$('#lgQ').value, es=lang!=='en', x=lgText(es), r=resolveLang(q);
   const base=lgKeys().map(([k,src])=>({k,src,val:''})).concat(SIGNS.map(S=>({k:'m:'+S.id,src:S.ten,val:''})));
   LG.items=base;
   if(!r){ LG.c=''; LG.n=q.trim(); LG.step=2; drawLang(x.notfound); return; }
-  LG.c=r.c; LG.n=r.n; if(!auto){ LG.step=2; drawLang(); return; }
+  LG.c=r.c; LG.n=r.n; { const own=KEEP.get('L'); if(!auto&&own&&own.c===r.c) base.forEach(it=>{ it.val=(it.k.startsWith('m:')?(own.m||{})[it.k.slice(2)]:(own.u||{})[it.k])||''; }); } if(!auto){ LG.step=2; drawLang(); return; }
   $('#lgMsg').textContent=x.wait; let fails=0, idx=0;
   const worker=async()=>{ while(idx<base.length){ const it=base[idx++]; try{ it.val=await mt(it.src,r.c); }catch(e){ fails++; } } };
   await Promise.all([worker(),worker(),worker(),worker()]);

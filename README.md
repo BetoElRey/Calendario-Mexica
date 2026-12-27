@@ -14,7 +14,7 @@ A free, interactive Mexica calendar: the 260-day count (Tōnalpōhualli), the 36
 - Modo fondo de pantalla con tema (agua, Atl) para usarlo en el teléfono.
 - Ficha del día e imagen de fondo para guardar.
 - Almanaque de la milpa con clima en vivo (Open-Meteo) y suelo (ISRIC SoilGrids), más tus propios datos y tu diario de cosecha.
-- Sin cuentas, sin anuncios, sin rastreo. Tus datos viven solo en tu enlace.
+- Sin cuentas, sin anuncios, sin rastreo. Tus datos se guardan solo en tu navegador, con respaldo en archivo o código.
 
 **Correcciones:** si encuentras un error en los idiomas, las fechas o los textos, abre un reporte en [Issues](https://github.com/BetoElRey/Calendario-Mexica/issues). Contacto: BetoElRey.
 
@@ -24,7 +24,7 @@ A free, interactive Mexica calendar: the 260-day count (Tōnalpōhualli), the 36
 - Themed wallpaper mode (water, Atl) for your phone.
 - A day card and a wallpaper image you can save.
 - Milpa almanac with live weather (Open-Meteo) and soil data (ISRIC SoilGrids), plus your own readings and harvest journal.
-- No accounts, ads or tracking. Your data lives only in your link.
+- No accounts, ads or tracking. Your data is saved only in your browser, with a file or code backup.
 
 **Corrections:** if you find a mistake in the languages, dates or texts, open a report in [Issues](https://github.com/BetoElRey/Calendario-Mexica/issues). Contact: BetoElRey.
 
@@ -43,6 +43,9 @@ Una sección en náhuatl se agregará cuando la revise un hablante nativo. · A 
 | `data.js` | Signos, números, veintenas · Signs, numbers, veintenas |
 | `app.js` | Calendario, engranes, imágenes · Calendar, gears, images |
 | `field.js` | Clima, suelo, ubicación · Weather, soil, location |
+| `store.js` | Guarda en el aparato, respaldo y versión · On-device saving, backup and version |
+| `notice.js` | Avisos y versión nueva · Notices and new versions |
+| `version.json` | Versión publicada y sus cambios · Published version and its changes |
 | `crops.js` | Milpa y cultivos · Milpa and crops |
 | `dust.js` | Tierra que se mueve con los engranes · Dust that moves with the gears |
 | `ui.js` | Menús y notas · Menus and notes |
@@ -54,6 +57,10 @@ Una sección en náhuatl se agregará cuando la revise un hablante nativo. · A 
 ## Cómo verlo · How to run
 
 Abre `index.html` desde un servidor web (por ejemplo GitHub Pages). · Serve the folder from any static web host (for example GitHub Pages) and open `index.html`.
+
+## Publicar una versión · Releasing a version
+
+Sube el número en `version.json` y en `VERSION` de `store.js` (deben ser iguales) y escribe los cambios. · Raise the number in `version.json` and in `VERSION` in `store.js` (they must match) and list the changes. If the app icon changes, give its files a new name so Android notices.
 
 ## Datos · Data
 
