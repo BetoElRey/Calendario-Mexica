@@ -28,9 +28,10 @@ const X={
   creB:'<p>Created by BetoElRey and Perry, AI assistant.</p><p class="fine">This space is reserved to say more about who makes the project. Coming soon.</p>',
   nahNote:''}
 };
+['es','en'].forEach(l=>tcAll(X[l],['aboutB','godsB','visionB','potB','creB','nahNote']));
 const KEYS=[['about','aboutT','aboutB'],['gods','godsT','godsB'],['vision','visionT','visionB'],['potential','potT','potB'],['creator','creT','creB']];
 const nav=document.createElement('nav'); nav.id='siteNav'; nav.className='sitenav';
-const top=document.querySelector('header.top'); if(top) top.insertAdjacentElement('afterend',nav);
+document.body.appendChild(nav);
 const wrap=document.createElement('section'); wrap.id='siteInfo'; wrap.className='field siteinfo';
 const main=document.querySelector('main'), cs=document.querySelector('.cardsec');
 if(main) main.insertBefore(wrap,cs||null);
@@ -38,10 +39,25 @@ function L(){ const l=(window.__ctx&&window.__ctx.lang)||'es'; return l==='en'?'
 function render(){
   const l=L(), t=X[l], nah=(window.__ctx&&window.__ctx.lang)==='nah';
   nav.setAttribute('aria-label',t.nav);
-  nav.innerHTML=`<a href="#top" data-k="cal">${t.cal}</a>`+KEYS.map(k=>`<a href="#info-${k[0]}" data-k="${k[0]}">${t[k[0]]}</a>`).join('');
+  const items=[['cal','top']].concat(KEYS.map(k=>[k[0],'info-'+k[0]])), sw=[-13,9,-7,12,-10,8];
+  nav.innerHTML=items.map(([k,id],i)=>`<a href="#${id}" data-k="${k}" style="--i:${i};--r:${items.length-1-i};--v:${i%3};--sw:${sw[i%6]}deg"><i class="chain l"></i><i class="chain r"></i><span>${t[k]}</span></a>`).join('');
+  $('#menuWord').textContent=l==='en'?'Menu':'Menú'; $('#menuBtn').title=t.nav;
   wrap.innerHTML=KEYS.map(k=>`<article class="infoblock" id="info-${k[0]}"><h2>${t[k[1]]}</h2>${t[k[2]]}</article>`).join('')+(nah&&t.nahNote?`<p class="fine">${t.nahNote}</p>`:'');
 }
-nav.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; e.preventDefault();
+/* Menú de losas: caen una por una al abrir y se desprenden al cerrar */
+const btn=$('#menuBtn'); let timer=0; nav.dataset.state='closed';
+const isOpen=()=>nav.dataset.state==='open';
+function place(){ const b=btn.getBoundingClientRect(); nav.style.top=(b.bottom-4)+'px'; nav.style.setProperty('--x',Math.max(10,b.left)+'px'); nav.style.setProperty('--bw',Math.min(238,b.width)+'px'); }
+function openMenu(){ clearTimeout(timer); place(); nav.dataset.state='open'; btn.setAttribute('aria-expanded','true'); }
+function closeMenu(focus){ if(!isOpen()) return; nav.dataset.state='closing'; btn.setAttribute('aria-expanded','false'); if(focus) btn.focus();
+  timer=setTimeout(()=>{ nav.dataset.state='closed'; },matchMedia('(prefers-reduced-motion: reduce)').matches?0:900); }
+btn.addEventListener('click',()=>isOpen()?closeMenu():openMenu());
+document.addEventListener('pointerdown',e=>{ if(isOpen()&&!e.target.closest('#siteNav a,#menuBtn')) closeMenu(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeMenu(true); });
+nav.addEventListener('focusout',e=>{ if(isOpen()&&e.relatedTarget&&!e.relatedTarget.closest('#siteNav,#menuBtn')) closeMenu(); });
+btn.addEventListener('keydown',e=>{ if((e.key==='ArrowDown'||(e.key==='Tab'&&!e.shiftKey))&&isOpen()){ e.preventDefault(); nav.querySelector('a').focus(); } });
+addEventListener('resize',()=>{ if(isOpen()) place(); });
+nav.addEventListener('click',e=>{ const a=e.target.closest('a'); if(!a) return; e.preventDefault(); if(!isOpen()) return; closeMenu();
   const id=a.getAttribute('href').slice(1); const el=id==='top'?document.body:document.getElementById(id);
   if(el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}); });
 const seg=$('#langSeg'); if(seg) new MutationObserver(render).observe(seg,{attributes:true,subtree:true,attributeFilter:['aria-pressed']});
