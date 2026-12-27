@@ -1,12 +1,10 @@
 {
-  "version": 14,
+  "version": 15,
   "date": "2026-12-26",
   "es": [
-    "Una lengua que llega por enlace ya no se guarda sin preguntarte.",
-    "Un aviso más claro cuando el navegador no deja guardar."
+    "Si un respaldo está dañado, ahora la app te lo dice y tus notas no cambian."
   ],
   "en": [
-    "A language that arrives by link is no longer saved without asking you.",
-    "A clearer warning when the browser does not allow saving."
+    "If a backup is damaged, the app now tells you and your notes stay as they were."
   ]
 }
