@@ -150,6 +150,10 @@ function buildBig(){
     g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();jumpToSign(i);}});
   });
   el('circle',{cx:BX,cy:BY,r:140,fill:'#120c09',stroke:'url(#ggold)','stroke-width':2.5},big);
+  // Centros oscuros como imagen: el modo oscuro forzado de Samsung Internet aclara las formas SVG, no las imágenes
+  // Dark centers as an image: Samsung Internet's forced dark mode lightens SVG shapes, not images
+  el('image',{href:'img/gear-hubs.png',x:-90,y:-90,width:950,height:1190,'pointer-events':'none'},big);
+  big.append(wTre.mid,wVei.mid);
   el('circle',{cx:BX,cy:BY,r:132,fill:'none',stroke:'#6b4a21','stroke-width':1,'stroke-dasharray':'2 5'},big);
   el('rect',{x:BX-35,y:BY-220-35,width:70,height:70,rx:8,fill:'none',stroke:'#f2c76b','stroke-width':3,class:'pointer-frame'},big);
   el('path',{d:`M${BX-13},${BY-334} L${BX+13},${BY-334} L${BX},${BY-314} Z`,fill:'#f2c76b'},big);
