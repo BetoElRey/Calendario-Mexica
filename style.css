@@ -369,3 +369,7 @@ body:not(.wall) .datepick{flex:1 1 200px}.datepick #sb-selM{flex:1 1 128px;paddi
 @media (max-width:480px){.slabs{gap:6px}.lrest{display:none}#tipsBtn{margin-left:0}#tipsBtn span{display:inline;font-size:1.05rem}#tipsBtn.long span{font-size:.86rem}}
 @media (max-width:374px){.brand .mword{display:none}#tipsBtn span{font-size:.95rem}#tipsBtn.long span{font-size:.8rem}}
 @media (prefers-reduced-motion:reduce){#tipsBtn.new{animation:none;box-shadow:0 0 0 2px #f2c76b}.lit{animation:none;outline:3px solid #f2c76b;outline-offset:3px}}
+/* La bienvenida: primer consejo y Visión */
+#tips .welcome{margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid rgba(217,169,79,.35);font-size:1.12rem;line-height:1.5;color:#f2c76b}
+.elder{max-width:720px;box-sizing:border-box;margin:10px 0 18px;padding:18px 20px 14px;border-radius:9px;background:#17130f url(img/obsidian-slab.jpg) center/cover;box-shadow:0 0 0 1px #a3201a;color:#f5ead0}
+.elder p,#tips .welcome{text-wrap:pretty}.elder p{margin:0 0 12px;font-size:1.08rem;line-height:1.65}.elder p.fine{margin:0;color:#cdbd9f;font-size:.84rem!important}
