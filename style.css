@@ -80,9 +80,9 @@ dialog input{width:100%;max-width:none}
 
 .dc-dots{display:flex;flex-direction:column;align-items:center;gap:1.4cqw;margin-top:2.4cqw}
 .nm-dots{display:flex;gap:1.6cqw}
-.nm-dots i{width:3.8cqw;height:3.8cqw;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e5604a,#c0301f 60%);border:.3cqw solid #2a0d08}
+.nm-dots img{display:block;width:3.8cqw;height:3.8cqw}
 .nm-bars{display:flex;flex-direction:column;gap:1.1cqw;align-items:center}
-.nm-bars b{width:22cqw;height:3.6cqw;border-radius:1.2cqw;background:linear-gradient(#e5604a,#c0301f 60%);border:.3cqw solid #2a0d08}
+.nm-bars img{display:block;width:22cqw;height:3.6cqw}
 .dc-name{font:500 13cqw/1 var(--serif);margin-top:2.4cqw}
 .dc-l2{font:italic 400 6.4cqw var(--serif);color:#c0301f;margin-top:1cqw}
 .dc-l3{font:italic 400 3.6cqw var(--serif);color:#6b2a1a;margin-top:1cqw}

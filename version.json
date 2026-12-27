@@ -2,9 +2,9 @@
   "version": 16,
   "date": "2026-12-27",
   "es": [
-    "El centro de los engranajes se queda oscuro en teléfonos que fuerzan el modo oscuro."
+    "En teléfonos que fuerzan el modo oscuro, el centro de los engranajes se queda oscuro y los puntos y barras, rojos."
   ],
   "en": [
-    "The gear centers stay dark on phones that force dark mode."
+    "On phones that force dark mode, the gear centers stay dark and the counting dots and bars stay red."
   ]
 }

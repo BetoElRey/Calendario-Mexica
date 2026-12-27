@@ -85,16 +85,18 @@ function sector(cx,cy,r0,r1,a0,a1){
   const lg=(a1-a0)>180?1:0;
   return `M${x0},${y0}A${r1},${r1} 0 ${lg} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${lg} 0 ${x3},${y3}Z`;
 }
-function dotsRow(parent,n,cx,cy,r,gap,fill){
+// Puntos y barras como imagen: el modo oscuro forzado de Samsung Internet vuelve rosas las formas rojas
+// Dots and bars as images: Samsung Internet's forced dark mode turns red shapes pink
+function dotsRow(parent,n,cx,cy,r,gap){
   // Sistema de barras y puntos: punto = 1, barra = 5. cy es el borde superior del bloque.
   const bars=Math.floor(n/5), dots=n%5, bw=gap*3+2*r, bh=r*1.7, bgap=r*.7;
   let y=cy;
-  if(dots){ const w=(dots-1)*gap; for(let i=0;i<dots;i++) el('circle',{cx:cx-w/2+i*gap,cy:y+r,r,fill,stroke:'#2a0d08','stroke-width':Math.max(.8,r*.2)},parent); y+=2*r+bgap; }
-  for(let k=0;k<bars;k++){ el('rect',{x:cx-bw/2,y,width:bw,height:bh,rx:bh*.3,fill,stroke:'#2a0d08','stroke-width':Math.max(.8,r*.2)},parent); y+=bh+bgap*.8; }
+  if(dots){ const w=(dots-1)*gap; for(let i=0;i<dots;i++) el('image',{href:'img/num-dot.png',x:cx-w/2+i*gap-r*1.1,y:y-r*.1,width:r*2.2,height:r*2.2},parent); y+=2*r+bgap; }
+  for(let k=0;k<bars;k++){ el('image',{href:'img/num-bar.png',x:cx-bw/2-r*.1,y:y-r*.1,width:bw+r*.2,height:bh+r*.2,preserveAspectRatio:'none'},parent); y+=bh+bgap*.8; }
 }
 function numeralHTML(n){
   const bars=Math.floor(n/5), dots=n%5;
-  return (dots?`<div class="nm-dots">${'<i></i>'.repeat(dots)}</div>`:'')+'<div class="nm-bars">'+'<b></b>'.repeat(bars)+'</div>';
+  return (dots?`<div class="nm-dots">${'<img src="img/card-dot.png" alt="">'.repeat(dots)}</div>`:'')+'<div class="nm-bars">'+'<img src="img/card-bar.png" alt="">'.repeat(bars)+'</div>';
 }
 
 /* ---------- Engranajes ---------- */
@@ -184,7 +186,7 @@ function renderCenter(c,nm){
   numeral(centerG,c.num,BX,BY+58,9.5,23);
 }
 // Numeral centrado en (cx,cy): puntos = 1, barras = 5
-function numeral(p,n,cx,cy,r,gap){ const bars=Math.floor(n/5), dots=n%5, bh=r*1.7, bg=r*.7; const h=(dots?2*r+(bars?bg:0):0)+(bars?bars*bh+(bars-1)*bg*.8:0); dotsRow(p,n,cx,cy-h/2,r,gap,'#e2452f'); }
+function numeral(p,n,cx,cy,r,gap){ const bars=Math.floor(n/5), dots=n%5, bh=r*1.7, bg=r*.7; const h=(dots?2*r+(bars?bg:0):0)+(bars?bars*bh+(bars-1)*bg*.8:0); dotsRow(p,n,cx,cy-h/2,r,gap); }
 let wTre, wVei;
 function buildSmalls(){}
 function rotateTo(prev,target){ return prev+mod(target-prev+180,360)-180; }
