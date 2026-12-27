@@ -1,10 +1,10 @@
 {
-  "version": 15,
-  "date": "2026-12-26",
+  "version": 16,
+  "date": "2026-12-27",
   "es": [
-    "Si un respaldo está dañado, ahora la app te lo dice y tus notas no cambian."
+    "En teléfonos que fuerzan el modo oscuro, el centro de los engranajes se queda oscuro y los puntos y barras, rojos."
   ],
   "en": [
-    "If a backup is damaged, the app now tells you and your notes stay as they were."
+    "On phones that force dark mode, the gear centers stay dark and the counting dots and bars stay red."
   ]
 }
