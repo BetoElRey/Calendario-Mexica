@@ -184,7 +184,7 @@ const LS={
   sugg:['¿Hay sombra de pared o árbol?','¿Cuándo fue la última helada que vi?','¿Qué plantas crecen solas por aquí?','¿Qué pH marca mi tira de prueba?'],
   bk:'Respaldo',bksub:'Tus camas, siembras, notas, lugar e idioma se guardan solos en este navegador. El respaldo es tu copia: haz uno antes de borrar la app, limpiar los datos del navegador o cambiar de teléfono.',
   nosave:'Este navegador no está guardando tus datos. Tus notas y tu lugar van en el enlace de esta página: no lo compartas. Haz un respaldo antes de cerrarla.',never:'Todavía no has hecho un respaldo.',when:d=>`Último respaldo: ${d}.`,stale:'Has hecho cambios desde entonces.',nmax:'Máximo 300 notas. Borra alguna para agregar otra.',priv:'El respaldo incluye tu lugar y tus notas: compártelo solo con quien confíes.',
-  save:'Guardar Respaldo',copy:'Copiar Código',copied:'Código copiado',shown:'Código listo: cópialo del cuadro',open:'Abrir Archivo',imp:'Restaurar Código',code:'Código del respaldo',repl:'Esto reemplaza lo que tienes ahora. Podrás deshacerlo.',go:'Reemplazar',no2:'Cancelar',bad:'Ese respaldo no es válido.',
+  save:'Guardar Respaldo',copy:'Copiar Código',copied:'Código copiado',shown:'Código listo: cópialo del cuadro',open:'Abrir Archivo',imp:'Restaurar Código',code:'Código del respaldo',repl:'Esto reemplaza lo que tienes ahora. Podrás deshacerlo.',go:'Reemplazar',no2:'Cancelar',bad:'Este respaldo no es válido o está dañado. Tus notas no cambiaron.',
   fine:'La app aprende solo de lo que tú registras, en este aparato. No hay servidor compartido, así que no mezcla datos de otras personas.'},
  en:{title:'Settings and learning',sub:'Teach the app what public data cannot know. What you record changes the suggestions above, for you only.',
   how:'How it went',crop:'Crop',res:'Result',ok:'It worked',no:'It did not work',why:'Reason',add:'Save',
@@ -195,7 +195,7 @@ const LS={
   sugg:['Is there wall or tree shade?','When was the last frost I saw?','What plants grow wild here?','What pH does my test strip show?'],
   bk:'Backup',bksub:'Your beds, plantings, notes, place and language are saved in this browser by themselves. The backup is your copy: make one before removing the app, clearing browser data or changing phones.',
   nosave:'This browser is not saving your data. Your notes and place go into this page\'s link, so don\'t share it. Make a backup before closing the page.',never:'You have not made a backup yet.',when:d=>`Last backup: ${d}.`,stale:'You have made changes since then.',nmax:'Maximum 300 notes. Delete one to add another.',priv:'The backup includes your place and notes: share it only with people you trust.',
-  save:'Save Backup',copy:'Copy Code',copied:'Code copied',shown:'Code ready: copy it from the box',open:'Open File',imp:'Restore Code',code:'Backup code',repl:'This replaces what you have now. You will be able to undo it.',go:'Replace',no2:'Cancel',bad:'That backup is not valid.',
+  save:'Save Backup',copy:'Copy Code',copied:'Code copied',shown:'Code ready: copy it from the box',open:'Open File',imp:'Restore Code',code:'Backup code',repl:'This replaces what you have now. You will be able to undo it.',go:'Replace',no2:'Cancel',bad:'This backup is not valid or is damaged. Your notes were not changed.',
   fine:'The app learns only from what you record, on this device. There is no shared server, so it never mixes in other people\'s data.'}
 };
 ['es','en'].forEach(l=>tcAll(LS[l],['sub','none','adj','qsub','sugg','bksub','bad','fine','nosave','never','when','stale','nmax','priv','copied','shown','repl']));
@@ -233,7 +233,7 @@ function renderLearn(){
     /* La app instalada en iPhone no descarga archivos: usa la hoja de compartir. */
     if(navigator.standalone&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); done(); }catch(e){ if(e.name!=='AbortError'){ $('#bkT').value=text; state(L.shown); } } return; }
     const a=document.createElement('a'), u=URL.createObjectURL(file); a.href=u; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),20000); done(); };
-  let ready=null; const ask=text=>{ try{ ready=KEEP.read(text); }catch(e){ ready=null; $('#bkAsk').hidden=true; alert(L.bad); return; } if(ready.d) ready.d=clean(ready.d); if(KEEP.ok&&!KEEP.hasD(D)&&!KEEP.get('L')) restore(); else $('#bkAsk').hidden=false; };
+  let ready=null; const ask=text=>{ try{ ready=KEEP.read(text); ready.d=clean(ready.d); }catch(e){ ready=null; $('#bkAsk').hidden=true; alert(L.bad); return; } if(KEEP.ok&&!KEEP.hasD(D)&&!KEEP.get('L')) restore(); else $('#bkAsk').hidden=false; };
   const restore=()=>{ if(!ready) return; if(KEEP.ok){ if(!KEEP.write(ready)) return; KEEP.put('msg','restored'); KEEP.fresh(); return; } if(ready.d){ D=ready.d; selBed=D.b.length?0:-1; saveD(); renderCrops(); } };
   $('#bkI').onclick=()=>ask($('#bkT').value); $('#bkGo').onclick=restore; $('#bkNo').onclick=()=>{ ready=null; $('#bkAsk').hidden=true; };
   $('#bkO').onclick=()=>$('#bkF').click(); $('#bkF').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(f.size>5e6){ alert(L.bad); return; } $('#bkT').value=(await f.text()).trim(); ask($('#bkT').value); };

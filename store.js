@@ -2,7 +2,7 @@
    Cada dato va en su propia clave (calmex:...). Nada se envía a un servidor.
    Si el navegador no deja guardar, la app usa el enlace de la página, como antes. */
 (function(){
-const VERSION=14, PRE='calmex:', PARTS=['d','loc','unit','lang','L','ton'];
+const VERSION=15, PRE='calmex:', PARTS=['d','loc','unit','lang','L','ton'];
 let box=null; try{ const s=window.localStorage; s.setItem(PRE+'test','1'); s.removeItem(PRE+'test'); box=s; }catch(e){}
 let failed=false;
 function get(k){ if(!box) return null; try{ const v=box.getItem(PRE+k); return v==null?null:JSON.parse(v); }catch(e){ return null; } }
@@ -35,7 +35,7 @@ function start(k){ if(box&&!failed) return k==='loc'?okLoc(get(k)):get(k); retur
 
 /* Respaldo completo: camas, siembras, notas, lugar, unidades, idioma y tema. */
 function pack(now){ const o={calmex:2,version:VERSION,at:new Date().toISOString()}; PARTS.forEach(k=>{ const v=get(k); if(v!=null) o[k]=v; }); Object.assign(o,now||{}); return enc(o); }
-function read(text){ const o=dec(text); if(o&&o.calmex===2) { if(o.d!=null&&!isD(o.d)) throw new Error('bad'); return o; } if(isD(o)) return {calmex:1,d:o}; throw new Error('bad'); }
+function read(text){ const o=dec(text); if(o&&o.calmex===2) { /* Todo respaldo trae notas: sin ellas está dañado y borraría las actuales. */ if(!isD(o.d)) throw new Error('bad'); return o; } if(isD(o)) return {calmex:1,d:o}; throw new Error('bad'); }
 function current(){ const o={}; PARTS.forEach(k=>{ const v=get(k); if(v!=null) o[k]=v; }); return o; }
 /* Un respaldo 1 solo trae notas: no toca lugar ni idioma. Lo anterior queda para "Deshacer". */
 function write(o){ const before=current(), keys=o.calmex===1?['d']:PARTS;
