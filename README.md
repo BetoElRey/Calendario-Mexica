@@ -75,6 +75,8 @@ No accounts, ads or tracking of people. Visits are counted anonymously with [Goa
 
 Los 20 signos se dibujaron de nuevo para este proyecto, con ayuda de IA y dirección de BetoElRey, a partir de cómo aparecen en los manuscritos antiguos y del arte de cada día en este calendario. · The 20 day signs were newly drawn for this project, with AI assistance and BetoElRey's direction, based on how they appear in the old manuscripts and on this calendar's own artwork for each day.
 
+La imagen de la abuela en la entrada de la milpa (`img/elder-milpa.webp`) se hizo con IA y dirección de BetoElRey. No representa a una persona ni a una comunidad en particular. · The picture of the grandmother at the entrance to the milpa (`img/elder-milpa.webp`) was made with AI and BetoElRey's direction. It does not depict a particular person or community.
+
 Referencia · Reference: [T. T. Waterman, The Delineation of the Day-Signs in the Aztec Manuscripts (1916)](https://dn790003.ca.archive.org/0/items/delineationofday00waterich/delineationofday00waterich.pdf).
 
 ## Autoría · Authorship
