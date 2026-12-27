@@ -50,7 +50,6 @@ Una sección en náhuatl se agregará cuando la revise un hablante nativo. · A 
 | `img/` | Los 20 signos e íconos · 20 day signs and icons |
 | `fonts/` | Mexican Stone, letra propia del proyecto · the project's own font |
 | `img/theme/` | Fondos con tema · Themed backgrounds |
-| `docs/screenshots/` | Capturas de referencia · Reference screenshots |
 
 ## Cómo verlo · How to run
 

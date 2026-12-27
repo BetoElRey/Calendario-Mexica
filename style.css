@@ -206,7 +206,7 @@ html.nosroll,html.nosroll body{overflow:hidden;overscroll-behavior:none}
 main{padding-left:max(clamp(24px,7vw,48px),env(safe-area-inset-left));padding-right:max(clamp(24px,7vw,48px),env(safe-area-inset-right));padding-bottom:max(80px,calc(48px + env(safe-area-inset-bottom)))}
 .stone-ov{opacity:.9;mix-blend-mode:normal}
 /* tarjeta del día: espejo de obsidiana */
-.daycard{background:#0a0b0d url(img/obsidian.jpg) center/100% 100% no-repeat;color:#f6ecd6;border-color:#8f2a1c;outline-color:rgba(217,169,79,.55);
+.daycard{background:#0a0b0d;color:#f6ecd6;border-color:#8f2a1c;outline-color:rgba(217,169,79,.55);
   box-shadow:0 24px 60px rgba(0,0,0,.7),inset 0 0 0 1px rgba(210,230,235,.22),inset 0 2px 12px rgba(200,225,235,.14)}
 .dc-head,.dc-l2{color:#f0705a}
 .dc-tr,.dc-l3,.dc-foot span:last-child,.dc-credit{color:#e6c48a}
