@@ -357,3 +357,15 @@ body:not(.wall) .datepick{flex:1 1 200px}.datepick #sb-selM{flex:1 1 128px;paddi
 #notice{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:max(46px,calc(env(safe-area-inset-bottom) + 40px));width:min(calc(100vw - 24px),440px);max-height:60dvh;overflow:auto;padding:12px 16px;border-radius:9px;background:#17130f url(img/obsidian-slab.jpg) center/cover;color:#f5ead0;box-shadow:0 0 0 1px #a3201a,0 14px 34px rgba(0,0,0,.85);font:400 1rem/1.4 var(--stone)}
 #notice[hidden]{display:none}#notice b{color:#ffeec6}#notice summary{cursor:pointer;padding:6px 0;color:#f2c76b}#notice ul{margin:4px 0;padding-left:1.2em;font:400 .92rem/1.5 var(--sans)}#notice p{margin:6px 0;font:400 .92rem/1.5 var(--sans)}#notice .row{justify-content:flex-end;margin-top:8px}
 .bkstate{color:#f2c76b;font-size:.95rem;margin:8px 0}.bklabel{display:block;margin:12px 0 8px;font-size:.9rem}.bklabel textarea{display:block;width:100%;margin-top:4px;font:400 .85rem/1.4 ui-monospace,monospace}#bkAsk{margin-top:10px}
+/* losa de consejos */
+.slabs{display:flex;gap:10px;flex:none}#tipsBtn{margin-left:0;background-position:0 50%}#tipsBtn:hover,#tipsBtn[aria-expanded=true]{background-position:0 50%}
+#tipsBtn.new{animation:tipGlow 2.6s ease-in-out 5}@keyframes tipGlow{50%{box-shadow:0 0 0 2px #f2c76b,0 0 18px rgba(242,199,107,.6)}}
+#tips{position:fixed;z-index:12;padding:14px 18px 16px;border-radius:9px;background:#17130f url(img/obsidian-slab.jpg) center/cover;color:#f5ead0;box-shadow:0 0 0 1px #a3201a,0 16px 38px rgba(0,0,0,.9);max-height:calc(100dvh - 90px);overflow:auto}
+#tips[hidden],body.wall #tips{display:none}#tips:focus{outline:none}#tips h3{margin:2px 0 6px;font-size:1.4rem;color:#f4c766}#tips p{margin:0 0 12px;font:400 1rem/1.55 var(--sans)}
+.tiphead{display:flex;justify-content:space-between;align-items:center}.tiphead small{font:400 .9rem var(--stone);color:#cfc0a0}.tiphead .icon{width:40px;height:40px;margin-right:-8px}
+.tipnav{display:flex;gap:4px;margin:0 0 12px}.tipnav button{flex:1;min-width:0;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:7px;background:rgba(0,0,0,.35);color:#a8987a;cursor:pointer}.tipnav svg{max-width:90%}.tipnav [aria-current]{color:#fff;background:#a3201a;border-color:#d8503f}
+#tips .row{justify-content:space-between}
+.lit{animation:lit 1.3s ease-in-out 3;border-radius:14px}@keyframes lit{50%{box-shadow:0 0 0 3px #f2c76b,0 0 26px rgba(242,199,107,.75)}}
+@media (max-width:480px){.slabs{gap:6px}.lrest{display:none}#tipsBtn{margin-left:0}#tipsBtn span{display:inline;font-size:1.05rem}#tipsBtn.long span{font-size:.86rem}}
+@media (max-width:374px){.brand .mword{display:none}#tipsBtn span{font-size:.95rem}#tipsBtn.long span{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){#tipsBtn.new{animation:none;box-shadow:0 0 0 2px #f2c76b}.lit{animation:none;outline:3px solid #f2c76b;outline-offset:3px}}
