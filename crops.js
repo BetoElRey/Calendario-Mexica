@@ -42,7 +42,7 @@ const TX={
    dryTip:n=>n?'Meses con menos de 30 mm de lluvia: planea riego.':'Llueve parejo todo el año.'},
   more:'Ver lo que no conviene ahora',
   pl:{title:'Mi parcela',sub:'Todo es opcional. Lo que no cambies se calcula con datos públicos.',w:'Agua',wo:{auto:'Automático (se asume riego donde hace falta)',rain:'Solo lluvia',irr:'Tengo riego, pozo o cubetas'},s:'Horas de sol directo',sph:'ej. 6',sp:'Espacio',spo:{pot:'Maceta',bed:'Cama elevada',yard:'Patio o huerto',field:'Campo'},so:'Suelo',soo:{auto:'Automático (mapa público)',sandy:'Arenoso y suelto',clay:'Arcilloso y duro',loam:'Oscuro y desmenuzable'},g:'Meta',go:{food:'Comida para la casa',sell:'Vender',soil:'Mejorar el suelo',mexica:'Cultivos mexicas'}},
-  jr:{title:'Diario de mi cosecha',sub:'Anota lo que siembras y cosechas en cada cama. La rotación lo usa para decirte qué sigue.',add:'Agregar cama',name:'Nombre de la cama',def:'Cama',log:'Registrar siembra',crop:'Cultivo',empty:'Esta cama aún no tiene registros.',del:'Quitar cama',bed:'Cama',manual:'Elegir a mano',ago:d=>d<=0?'hoy':d===1?'hace 1 día':`hace ${d} días`,rest2:'Dos cultivos exigentes seguidos: toca raíces o descanso con abono verde.',max:'Máximo 6 camas.'},
+  jr:{title:'Diario de mi cosecha',sub:'Anota lo que siembras y cosechas en cada cama. La rotación lo usa para decirte qué sigue.',add:'Agregar cama',name:'Nombre de la cama',def:'Cama',log:'Registrar siembra',crop:'Cultivo',empty:'Esta cama aún no tiene registros.',del:'Quitar cama',bed:'Cama',manual:'Elegir a mano',ago:d=>d<=0?'hoy':d===1?'hace 1 día':`hace ${d} días`,rest2:'Dos cultivos exigentes seguidos: toca raíces o descanso con abono verde.',max:'Máximo 40 camas.'},
   rot:'Rotación sin fin',rotSub:'Una cama que siempre da y siempre descansa. Elige lo último que sembraste en esa cama.',last:'Lo último que sembré',
   gnames:{leg:'Legumbres (fijan nitrógeno)',heavy:'Cultivos que consumen mucho',root:'Raíces y bulbos',light:'Hojas y granos ligeros',rest:'Descanso con abono verde'},
   next:'Lo que sigue',why:{leg:'Los cultivos que consumen mucho aprovechan el nitrógeno que dejó la legumbre.',heavy:'Después de un cultivo exigente, las raíces piden menos nitrógeno y aflojan la tierra.',root:'Tras las raíces conviene dejar descansar la cama con abono verde que repone la tierra.',light:'Un cultivo ligero deja la tierra lista: ahora una legumbre la vuelve a nutrir.',rest:'La tierra ya descansó y tiene materia orgánica: una legumbre arranca el ciclo otra vez.'},
@@ -65,7 +65,7 @@ const TX={
    dryTip:n=>n?'Months under 30 mm of rain: plan irrigation.':'Rain is steady all year.'},
   more:'Show what does not suit now',
   pl:{title:'My plot',sub:'Everything is optional. Whatever you do not change is calculated from public data.',w:'Water',wo:{auto:'Automatic (irrigation assumed where needed)',rain:'Rain only',irr:'I have irrigation, a well or buckets'},s:'Hours of direct sun',sph:'e.g. 6',sp:'Space',spo:{pot:'Pot',bed:'Raised bed',yard:'Yard or garden',field:'Field'},so:'Soil',soo:{auto:'Automatic (public map)',sandy:'Sandy and loose',clay:'Clay and hard',loam:'Dark and crumbly'},g:'Goal',go:{food:'Food for home',sell:'To sell',soil:'Improve the soil',mexica:'Mexica crops'}},
-  jr:{title:'Harvest journal',sub:'Log what you plant and harvest in each bed. The rotation uses it to tell you what comes next.',add:'Add bed',name:'Bed name',def:'Bed',log:'Log planting',crop:'Crop',empty:'This bed has no entries yet.',del:'Remove bed',bed:'Bed',manual:'Pick by hand',ago:d=>d<=0?'today':d===1?'1 day ago':`${d} days ago`,rest2:'Two heavy feeders in a row: time for roots or a rest with a cover crop.',max:'Maximum 6 beds.'},
+  jr:{title:'Harvest journal',sub:'Log what you plant and harvest in each bed. The rotation uses it to tell you what comes next.',add:'Add bed',name:'Bed name',def:'Bed',log:'Log planting',crop:'Crop',empty:'This bed has no entries yet.',del:'Remove bed',bed:'Bed',manual:'Pick by hand',ago:d=>d<=0?'today':d===1?'1 day ago':`${d} days ago`,rest2:'Two heavy feeders in a row: time for roots or a rest with a cover crop.',max:'Maximum 40 beds.'},
   rot:'Endless rotation',rotSub:'A bed that always gives and always rests. Pick what you last grew in that bed.',last:'What I last grew',
   gnames:{leg:'Legumes (fix nitrogen)',heavy:'Heavy feeders',root:'Roots and bulbs',light:'Light leaves and grains',rest:'Rest with cover crops'},
   next:'Next up',why:{leg:'Heavy feeders use the nitrogen the legume left behind.',heavy:'After a demanding crop, roots need less nitrogen and loosen the soil.',root:'After roots, let the bed rest with a cover crop that restores the soil.',light:'A light crop leaves the soil ready: now a legume feeds it again.',rest:'The soil has rested and gained organic matter: a legume starts the cycle again.'},
@@ -77,10 +77,10 @@ const TX={
 CROPS.forEach(c=>{ c.es=tc(c.es); c.en=tc(c.en); }); tcAll(G); ['es','en'].forEach(l=>tcAll(TX[l],['sub','pick','loading','sum','r','elevTip','sunTip','texTip','acid','alk','phok','dryTip','sph','empty','rest2','max','rotSub','why','cycle','three','none','note']));
 const NEXT={leg:'heavy',heavy:'root',root:'rest',light:'leg',rest:'leg'};
 let rotLast='leg', selBed=-1;
-let D0=null;
+let onSave=()=>{}, D0=null; const MAX={beds:40,log:300,notes:300};
 let D={p:{w:'auto',s:'',sp:'bed',so:'auto',g:'food',st:'',ln:'',r7:'',ar:'',fl:'',ff:''},b:[],o:{},n:[]};
-try{ let q=new URLSearchParams(location.search).get('d'); if(q){ q=q.replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; const o=JSON.parse(decodeURIComponent(escape(atob(q)))); if(o&&o.p&&Array.isArray(o.b)){ D0=o; } } }catch(e){}
-function saveD(){ try{ const q=new URLSearchParams(location.search); q.set('d',btoa(unescape(encodeURIComponent(JSON.stringify(D)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
+D0=KEEP.start('d');
+function saveD(){ if(KEEP.ok&&KEEP.set('d',D)){ onSave(); return; } try{ const q=new URLSearchParams(location.search); q.set('d',btoa(unescape(encodeURIComponent(JSON.stringify(D)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 if(D.b.length) selBed=0;
 const todayStr=()=>{ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); };
 
@@ -155,18 +155,22 @@ function manHTML(){ const M=MAN[idx()?'en':'es'], f=(id,k,pl)=>`<label>${M[k]}<i
 function plotHTML(t){ const p=t.pl; return `<details class="plotbox" ${D.p.w!=='auto'||D.p.s!==''||D.p.so!=='auto'||D.p.sp!=='bed'||D.p.g!=='food'||hasMan()?'open':''}><summary>${p.title}</summary><p class="fine">${p.sub}</p><div class="plotgrid">
   <label>${p.w}${sel('plW',p.wo,D.p.w)}</label><label>${p.s}<input id="plS" type="number" inputmode="decimal" min="0" max="16" step="0.5" placeholder="${p.sph}" value="${esc(D.p.s)}"></label>
   <label>${p.sp}${sel('plSp',p.spo,D.p.sp)}</label><label>${p.so}${sel('plSo',p.soo,D.p.so)}</label><label>${p.g}${sel('plG',p.go,D.p.g)}</label></div>${manHTML()}</details>`; }
+/* Lista corta con el resto en "Ver todo". */
+const fold=(li,n,en)=>`<ul class="bedlist">${li.slice(0,n).join('')}</ul>`+(li.length>n?`<details class="more"><summary>${en?'See All':'Ver Todo'} (${li.length})</summary><ul class="bedlist">${li.slice(n).join('')}</ul></details>`:'');
+/* Borrar pide un segundo toque. */
+function sure(b,fn){ if(b.dataset.sure){ fn(); return; } b.dataset.sure='1'; const t0=b.textContent; b.textContent=idx()?'Tap Again to Delete':'Toca Otra Vez para Borrar'; setTimeout(()=>{ if(b.isConnected){ delete b.dataset.sure; b.textContent=t0; } },4000); }
 function journalHTML(t){ const j=t.jr, i=idx(); const copts=CROPS.filter(c=>c.g!=='peren').map(c=>`<option value="${c.id}">${c[i?'en':'es']}</option>`).join('');
-  const beds=D.b.map((b,bi)=>{ const ents=b.e.slice().reverse().slice(0,6).map(e=>{ const cr=cropById(e[0]); const days=Math.round((Date.now()-new Date(e[1]+'T12:00:00').getTime())/86400000); return `<li>${cr?cr[i?'en':'es']:esc(e[0])} <small>${esc(e[1])} · ${j.ago(days)}</small></li>`; }).join('')||`<li class="fine">${j.empty}</li>`;
-    return `<div class="bedcard ${bi===selBed?'sel':''}"><div class="bedhead"><b>${esc(b.n)}</b><button class="pill" data-act="del" data-bi="${bi}">${j.del}</button></div><ul class="bedlist">${ents}</ul>${b.s?`<p class="fine">${i?'Earlier (recap)':'Anteriores (resumen)'}: ${Object.keys(b.s).map(k=>(cropById(k)?cropById(k)[i?'en':'es']:esc(k))+' ×'+(+b.s[k]|0)).join(', ')}</p>`:''}<div class="bedlog"><select data-crop="${bi}">${copts}</select><button class="pill" data-act="log" data-bi="${bi}">${j.log}</button></div></div>`; }).join('');
+  const beds=D.b.map((b,bi)=>{ const ents=b.e.slice().reverse().map(e=>{ const cr=cropById(e[0]); const days=Math.round((Date.now()-new Date(e[1]+'T12:00:00').getTime())/86400000); return `<li>${cr?cr[i?'en':'es']:esc(e[0])} <small>${esc(e[1])} · ${j.ago(days)}</small></li>`; }); const entsH=ents.length?fold(ents,6,i):`<ul class="bedlist"><li class="fine">${j.empty}</li></ul>`;
+    return `<div class="bedcard ${bi===selBed?'sel':''}"><div class="bedhead"><b>${esc(b.n)}</b><button class="pill" data-act="del" data-bi="${bi}">${j.del}</button></div>${entsH}${b.s?`<p class="fine">${i?'Earlier (recap)':'Anteriores (resumen)'}: ${Object.keys(b.s).map(k=>(cropById(k)?cropById(k)[i?'en':'es']:esc(k))+' ×'+(+b.s[k]|0)).join(', ')}</p>`:''}<div class="bedlog"><select data-crop="${bi}">${copts}</select><button class="pill" data-act="log" data-bi="${bi}">${j.log}</button></div></div>`; }).join('');
   return `<div class="journal"><h3>${j.title}</h3><p class="fine">${j.sub}</p>${beds}<div class="bedadd"><input id="bedName" type="text" maxlength="24" placeholder="${j.name}"><button class="pill" id="bedAdd" data-testid="button-add-bed">${j.add}</button></div></div>`; }
 function bind(){
   const t=T();
   const m={plW:'w',plS:'s',plSp:'sp',plSo:'so',plG:'g'}; Object.keys(m).forEach(id=>{ const e=$('#'+id); if(e) e.onchange=()=>{ D.p[m[id]]=e.value; saveD(); renderCrops(); }; });
   const mm={mST:'st',mLN:'ln',mR7:'r7',mAR:'ar',mFL:'fl',mFF:'ff'}; Object.keys(mm).forEach(id=>{ const e=$('#'+id); if(e) e.onchange=()=>{ const v=e.value.trim(); if((id==='mFL'||id==='mFF')&&v!==''&&pdm(v,false)==null){ alert(MAN[idx()?'en':'es'].bad); e.value=D.p[mm[id]]; return; } D.p[mm[id]]=v; saveD(); renderCrops(); }; });
-  const ba=$('#bedAdd'); if(ba) ba.onclick=()=>{ if(D.b.length>=6){ alert(t.jr.max); return; } const n=($('#bedName').value.trim()||`${t.jr.def} ${D.b.length+1}`); D.b.push({n,e:[]}); if(selBed<0) selBed=D.b.length-1; saveD(); renderCrops(); };
+  const ba=$('#bedAdd'); if(ba) ba.onclick=()=>{ if(D.b.length>=MAX.beds){ alert(t.jr.max); return; } const n=($('#bedName').value.trim()||`${t.jr.def} ${D.b.length+1}`); D.b.push({n,e:[]}); if(selBed<0) selBed=D.b.length-1; saveD(); renderCrops(); };
   document.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{ const bi=+b.dataset.bi;
-    if(b.dataset.act==='del'){ D.b.splice(bi,1); selBed=D.b.length?0:-1; saveD(); renderCrops(); }
-    else { const cs=document.querySelector(`[data-crop="${bi}"]`).value; const bd=D.b[bi]; bd.e.push([cs,todayStr()]); if(bd.e.length>8){ const old=bd.e.shift(); bd.s=bd.s||{}; bd.s[old[0]]=(bd.s[old[0]]||0)+1; } selBed=bi; saveD(); renderCrops(); } });
+    if(b.dataset.act==='del') sure(b,()=>{ D.b.splice(bi,1); selBed=D.b.length?0:-1; saveD(); renderCrops(); });
+    else { const cs=document.querySelector(`[data-crop="${bi}"]`).value; const bd=D.b[bi]; bd.e.push([cs,todayStr()]); if(bd.e.length>MAX.log){ const old=bd.e.shift(); bd.s=bd.s||{}; bd.s[old[0]]=(bd.s[old[0]]||0)+1; } selBed=bi; saveD(); renderCrops(); } });
   const bs=$('#bedSel'); if(bs) bs.onchange=()=>{ selBed=+bs.value; renderCrops(); };
 }
 
@@ -178,8 +182,10 @@ const LS={
   adj:{cold:'ahora pido suelo más cálido',heat:'ahora tolero menos calor',dry:'ahora cuento con más riego'},del:'Borrar',
   q:'Mis preguntas',qsub:'Escribe una pregunta que los datos no responden y tu respuesta. Quedan guardadas como tu cuaderno.',qph:'Pregunta',aph:'Respuesta',qadd:'Guardar nota',
   sugg:['¿Hay sombra de pared o árbol?','¿Cuándo fue la última helada que vi?','¿Qué plantas crecen solas por aquí?','¿Qué pH marca mi tira de prueba?'],
-  bk:'Respaldo',bksub:'Copia este código para guardar todo o pégalo para restaurarlo en otro teléfono.',exp:'Mostrar código',imp:'Restaurar',bad:'Ese código no es válido.',
-  fine:'La app aprende solo de lo que tú registras, en este enlace. No hay servidor compartido, así que no mezcla datos de otras personas.'},
+  bk:'Respaldo',bksub:'Tus camas, siembras, notas, lugar e idioma se guardan solos en este navegador. El respaldo es tu copia: haz uno antes de borrar la app, limpiar los datos del navegador o cambiar de teléfono.',
+  nosave:'Este navegador no está guardando tus datos. Haz un respaldo antes de cerrar la página.',never:'Todavía no has hecho un respaldo.',when:d=>`Último respaldo: ${d}.`,stale:'Has hecho cambios desde entonces.',nmax:'Máximo 300 notas. Borra alguna para agregar otra.',priv:'El respaldo incluye tu lugar y tus notas: compártelo solo con quien confíes.',
+  save:'Guardar Respaldo',copy:'Copiar Código',copied:'Código copiado',shown:'Código listo: cópialo del cuadro',open:'Abrir Archivo',imp:'Restaurar Código',code:'Código del respaldo',repl:'Esto reemplaza lo que tienes ahora. Podrás deshacerlo.',go:'Reemplazar',no2:'Cancelar',bad:'Ese respaldo no es válido.',
+  fine:'La app aprende solo de lo que tú registras, en este aparato. No hay servidor compartido, así que no mezcla datos de otras personas.'},
  en:{title:'Settings and learning',sub:'Teach the app what public data cannot know. What you record changes the suggestions above, for you only.',
   how:'How it went',crop:'Crop',res:'Result',ok:'It worked',no:'It did not work',why:'Reason',add:'Save',
   rs:{cold:'Too cold',heat:'Too hot',dry:'Not enough water',wet:'Too wet or rotted',pest:'Pests or disease',other:'Other reason'},
@@ -187,17 +193,17 @@ const LS={
   adj:{cold:'now asking for warmer soil',heat:'now tolerating less heat',dry:'now counting on more watering'},del:'Delete',
   q:'My questions',qsub:'Write a question the data cannot answer, and your answer. They are kept as your notebook.',qph:'Question',aph:'Answer',qadd:'Save note',
   sugg:['Is there wall or tree shade?','When was the last frost I saw?','What plants grow wild here?','What pH does my test strip show?'],
-  bk:'Backup',bksub:'Copy this code to keep everything, or paste one to restore it on another phone.',exp:'Show code',imp:'Restore',bad:'That code is not valid.',
-  fine:'The app learns only from what you record, in this link. There is no shared server, so it never mixes in other people\'s data.'}
+  bk:'Backup',bksub:'Your beds, plantings, notes, place and language are saved in this browser by themselves. The backup is your copy: make one before removing the app, clearing browser data or changing phones.',
+  nosave:'This browser is not saving your data. Make a backup before closing the page.',never:'You have not made a backup yet.',when:d=>`Last backup: ${d}.`,stale:'You have made changes since then.',nmax:'Maximum 300 notes. Delete one to add another.',priv:'The backup includes your place and notes: share it only with people you trust.',
+  save:'Save Backup',copy:'Copy Code',copied:'Code copied',shown:'Code ready: copy it from the box',open:'Open File',imp:'Restore Code',code:'Backup code',repl:'This replaces what you have now. You will be able to undo it.',go:'Replace',no2:'Cancel',bad:'That backup is not valid.',
+  fine:'The app learns only from what you record, on this device. There is no shared server, so it never mixes in other people\'s data.'}
 };
-['es','en'].forEach(l=>tcAll(LS[l],['sub','none','adj','qsub','sugg','bksub','bad','fine']));
-function enc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-function dec(q){ q=q.trim().replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; return JSON.parse(decodeURIComponent(escape(atob(q)))); }
+['es','en'].forEach(l=>tcAll(LS[l],['sub','none','adj','qsub','sugg','bksub','bad','fine','nosave','never','when','stale','nmax','priv','copied','shown','repl']));
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function clean(o){ const r={p:Object.assign({w:'auto',s:'',sp:'bed',so:'auto',g:'food',st:'',ln:'',r7:'',ar:'',fl:'',ff:''},{}),b:[],o:{},n:[]}; const p=o.p||{}; Object.keys(r.p).forEach(k=>{ if(p[k]!=null) r.p[k]=String(p[k]).slice(0,24); });
-  (o.b||[]).slice(0,6).forEach(b=>{ if(!b||typeof b.n!=='string') return; const nb={n:b.n.slice(0,24),e:[]}; (b.e||[]).slice(-8).forEach(e=>{ if(Array.isArray(e)&&cropById(e[0])&&/^\d{4}-\d{2}-\d{2}$/.test(e[1])) nb.e.push([e[0],e[1]]); }); if(b.s&&typeof b.s==='object'){ nb.s={}; Object.keys(b.s).forEach(k=>{ if(cropById(k)&&+b.s[k]>0) nb.s[k]=Math.min(99,+b.s[k]|0); }); } r.b.push(nb); });
-  Object.keys(o.o||{}).forEach(id=>{ if(!cropById(id)) return; const v=o.o[id]; r.o[id]={}; ['ok','no','cold','heat','dry'].forEach(k=>{ if(+v[k]>0) r.o[id][k]=Math.min(k==='ok'||k==='no'?9:4,+v[k]|0); }); });
-  (o.n||[]).slice(-12).forEach(n=>{ if(Array.isArray(n)) r.n.push([String(n[0]).slice(0,90),String(n[1]).slice(0,140),String(n[2]||'').slice(0,10)]); }); return r; }
+  (o.b||[]).slice(0,MAX.beds).forEach(b=>{ if(!b||typeof b.n!=='string') return; const nb={n:b.n.slice(0,24),e:[]}; (b.e||[]).slice(-MAX.log).forEach(e=>{ if(Array.isArray(e)&&cropById(e[0])&&/^\d{4}-\d{2}-\d{2}$/.test(e[1])) nb.e.push([e[0],e[1]]); }); if(b.s&&typeof b.s==='object'){ nb.s={}; Object.keys(b.s).forEach(k=>{ if(cropById(k)&&+b.s[k]>0) nb.s[k]=Math.min(9999,+b.s[k]|0); }); } r.b.push(nb); });
+  Object.keys(o.o||{}).forEach(id=>{ if(!cropById(id)) return; const v=o.o[id]; r.o[id]={}; ['ok','no','cold','heat','dry'].forEach(k=>{ if(+v[k]>0) r.o[id][k]=Math.min(k==='ok'||k==='no'?999:4,+v[k]|0); }); });
+  (o.n||[]).slice(-MAX.notes).forEach(n=>{ if(Array.isArray(n)) r.n.push([String(n[0]).slice(0,90),String(n[1]).slice(0,140),String(n[2]||'').slice(0,10)]); }); return r; }
 if(D0){ try{ D=clean(D0); }catch(e){} selBed=D.b.length?0:-1; D0=null; }
 function renderLearn(){
   const root=$('#learn'); if(!root) return; const i=idx(), L=LS[i?'en':'es'];
@@ -205,22 +211,35 @@ function renderLearn(){
   const ro=Object.keys(L.rs).map(k=>`<option value="${k}">${L.rs[k]}</option>`).join('');
   const lr=Object.keys(D.o).map(id=>{ const o=D.o[id], c=cropById(id); if(!c) return ''; const ad=['cold','heat','dry'].filter(k=>o[k]).map(k=>L.adj[k]).join(', ');
     return `<li><b>${c[i?'en':'es']}</b>: ${L.ok} ${o.ok||0}, ${L.no} ${o.no||0}${ad?` <small>(${ad})</small>`:''} <button class="pill" data-lrm="${id}">${L.del}</button></li>`; }).join('');
-  const nl=D.n.map((n,k)=>`<li><b>${esc(n[0])}</b><br>${esc(n[1])} <small>${esc(n[2]||'')}</small> <button class="pill" data-nrm="${k}">${L.del}</button></li>`).join('');
+  const nl=D.n.map((n,k)=>`<li><b>${esc(n[0])}</b><br>${esc(n[1])} <small>${esc(n[2]||'')}</small> <button class="pill" data-nrm="${k}">${L.del}</button></li>`).reverse();
   root.innerHTML=`<h2>${L.title}</h2><p class="skysub">${L.sub}</p>
   <div class="journal"><h3>${L.how}</h3><div class="plotgrid"><label>${L.crop}<select id="lrC">${copts}</select></label><label>${L.res}<select id="lrR"><option value="ok">${L.ok}</option><option value="no">${L.no}</option></select></label><label id="lrWl" hidden>${L.why}<select id="lrW">${ro}</select></label></div><button class="pill" id="lrAdd" data-testid="button-learn-add">${L.add}</button>
   <h3 style="margin-top:14px">${L.learned}</h3><ul class="bedlist">${lr||`<li class="fine">${L.none}</li>`}</ul></div>
   <div class="journal"><h3>${L.q}</h3><p class="fine">${L.qsub}</p><div class="chiprow">${L.sugg.map(q=>`<button class="pill" data-sq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
-  <div class="plotgrid"><label>${L.qph}<input id="nQ" type="text" maxlength="90"></label><label>${L.aph}<input id="nA" type="text" maxlength="140"></label></div><button class="pill" id="nAdd" data-testid="button-note-add">${L.qadd}</button><ul class="bedlist">${nl}</ul></div>
-  <div class="journal"><h3>${L.bk}</h3><p class="fine">${L.bksub}</p><textarea id="bkT" rows="3" style="width:100%"></textarea><div class="chiprow"><button class="pill" id="bkE">${L.exp}</button><button class="pill" id="bkI">${L.imp}</button></div></div><p class="fine">${L.fine}</p>`;
+  <div class="plotgrid"><label>${L.qph}<input id="nQ" type="text" maxlength="90"></label><label>${L.aph}<input id="nA" type="text" maxlength="140"></label></div><button class="pill" id="nAdd" data-testid="button-note-add">${L.qadd}</button>${fold(nl,10,i)}</div>
+  <div class="journal" id="backup"><h3>${L.bk}</h3><p class="fine">${L.bksub}</p><p class="bkstate" id="bkS" role="status"></p><div class="chiprow"><button class="primary" id="bkSave" data-testid="button-backup-save">${L.save}</button><button class="pill" id="bkE" data-testid="button-backup-copy">${L.copy}</button><button class="pill" id="bkO" data-testid="button-backup-open">${L.open}</button></div><input type="file" id="bkF" accept=".txt,text/plain" hidden>
+  <label class="bklabel">${L.code}<textarea id="bkT" rows="3" autocomplete="off" spellcheck="false"></textarea></label><button class="pill" id="bkI" data-testid="button-backup-restore">${L.imp}</button><div id="bkAsk" hidden><p>${L.repl}</p><div class="chiprow"><button class="primary" id="bkGo" data-testid="button-backup-replace">${L.go}</button><button class="pill" id="bkNo">${L.no2}</button></div></div><p class="fine">${L.priv}</p></div><p class="fine">${L.fine}</p>`;
   const R=$('#lrR'); R.onchange=()=>{ $('#lrWl').hidden=R.value!=='no'; };
-  $('#lrAdd').onclick=()=>{ const id=$('#lrC').value, r=R.value; const o=D.o[id]=D.o[id]||{}; o[r]=Math.min(9,(o[r]||0)+1); if(r==='no'){ const w=$('#lrW').value; if(['cold','heat','dry'].includes(w)) o[w]=Math.min(4,(o[w]||0)+1); } saveD(); renderCrops(); };
+  $('#lrAdd').onclick=()=>{ const id=$('#lrC').value, r=R.value; const o=D.o[id]=D.o[id]||{}; o[r]=Math.min(999,(o[r]||0)+1); if(r==='no'){ const w=$('#lrW').value; if(['cold','heat','dry'].includes(w)) o[w]=Math.min(4,(o[w]||0)+1); } saveD(); renderCrops(); };
   root.querySelectorAll('[data-lrm]').forEach(b=>b.onclick=()=>{ delete D.o[b.dataset.lrm]; saveD(); renderCrops(); });
-  root.querySelectorAll('[data-nrm]').forEach(b=>b.onclick=()=>{ D.n.splice(+b.dataset.nrm,1); saveD(); renderLearn(); });
+  root.querySelectorAll('[data-nrm]').forEach(b=>b.onclick=()=>sure(b,()=>{ D.n.splice(+b.dataset.nrm,1); saveD(); renderLearn(); }));
   root.querySelectorAll('[data-sq]').forEach(b=>b.onclick=()=>{ $('#nQ').value=b.dataset.sq; $('#nA').focus(); });
-  $('#nAdd').onclick=()=>{ const q=$('#nQ').value.trim(), a=$('#nA').value.trim(); if(!q) return; if(D.n.length>=12) D.n.shift(); D.n.push([q.slice(0,90),a.slice(0,140),todayStr()]); saveD(); renderLearn(); };
-  $('#bkE').onclick=()=>{ $('#bkT').value=enc(D); $('#bkT').select(); };
-  $('#bkI').onclick=()=>{ try{ const o=dec($('#bkT').value); if(!(o&&o.p&&Array.isArray(o.b))) throw 0; D=clean(o); selBed=D.b.length?0:-1; saveD(); renderCrops(); }catch(e){ alert(L.bad); } };
+  $('#nAdd').onclick=()=>{ const q=$('#nQ').value.trim(), a=$('#nA').value.trim(); if(!q) return; if(D.n.length>=MAX.notes){ alert(LS[idx()?'en':'es'].nmax); return; } D.n.push([q.slice(0,90),a.slice(0,140),todayStr()]); saveD(); renderLearn(); };
+  const state=extra=>{ const at=KEEP.get('backup'), ch=KEEP.get('changed'), day=at&&new Date(at).toLocaleDateString(window.__L?window.__L.c:i?'en-US':'es-MX',{day:'numeric',month:'long',year:'numeric'}); $('#bkS').textContent=(extra?extra+'. ':'')+(!KEEP.ok?L.nosave:at?L.when(day)+(ch>at?' '+L.stale:''):L.never); };
+  const pack=()=>KEEP.pack({d:D,...(KEEP.ok?{}:{loc:F().loc})}), done=m=>{ KEEP.put('backup',Date.now()); state(m); };
+  onSave=()=>{ if($('#bkS')) state(); }; state();
+  $('#bkE').onclick=async()=>{ const t=$('#bkT'); t.value=pack(); let ok=false; try{ await navigator.clipboard.writeText(t.value); ok=true; }catch(e){ t.select(); try{ ok=document.execCommand('copy'); }catch(e2){} } if(ok) done(L.copied); else state(L.shown); };
+  $('#bkSave').onclick=async()=>{ const text=pack(), file=new File([text],`calendario-mexica-${i?'backup':'respaldo'}-${todayStr()}.txt`,{type:'text/plain'});
+    /* La app instalada en iPhone no descarga archivos: usa la hoja de compartir. */
+    if(navigator.standalone&&navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file]}); done(); }catch(e){ if(e.name!=='AbortError'){ $('#bkT').value=text; state(L.shown); } } return; }
+    const a=document.createElement('a'), u=URL.createObjectURL(file); a.href=u; a.download=file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),20000); done(); };
+  let ready=null; const ask=text=>{ try{ ready=KEEP.read(text); }catch(e){ ready=null; $('#bkAsk').hidden=true; alert(L.bad); return; } if(ready.d) ready.d=clean(ready.d); if(KEEP.ok&&!KEEP.hasD(D)&&!KEEP.get('L')) restore(); else $('#bkAsk').hidden=false; };
+  const restore=()=>{ if(!ready) return; if(KEEP.ok){ if(!KEEP.write(ready)) return; KEEP.put('msg','restored'); KEEP.fresh(); return; } if(ready.d){ D=ready.d; selBed=D.b.length?0:-1; saveD(); renderCrops(); } };
+  $('#bkI').onclick=()=>ask($('#bkT').value); $('#bkGo').onclick=restore; $('#bkNo').onclick=()=>{ ready=null; $('#bkAsk').hidden=true; };
+  $('#bkO').onclick=()=>$('#bkF').click(); $('#bkF').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; if(f.size>5e6){ alert(L.bad); return; } $('#bkT').value=(await f.text()).trim(); ask($('#bkT').value); };
 }
+/* Si la app está abierta en otra pestaña, toma lo último que se guardó. */
+window.addEventListener('storage',e=>{ if(e.key==='calmex:d'){ const d=KEEP.get('d'); D=clean(d&&d.p?d:{}); if(selBed>=D.b.length) selBed=D.b.length?0:-1; renderCrops(); } });
 window.renderCrops=function(){
   const root=$('#crops'); if(!root) return; const t=T(), f=F(); const A=analyze();
   let body;
