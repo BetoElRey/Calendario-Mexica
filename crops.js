@@ -29,8 +29,8 @@ const G={leg:['Fija nitrógeno','Fixes nitrogen'],heavy:['Consume mucho','Heavy 
 const TX={
  es:{title:'Qué sembrar aquí',sub:'El análisis usa el clima en vivo de tu lugar: temperatura del suelo, lluvia de los últimos 30 días, pronóstico y heladas típicas. Es una guía general, no un plan de finca.',
   pick:'Elige un lugar arriba para ver qué sembrar.',loading:'Analizando el lugar…',
-  clim:{arid:'árido',semi:'semiárido',sub:'templado húmedo',wet:'muy húmedo'},
-  sum:(c,a,st,sm)=>`${c?`Clima: ${c}${a!=null?` · ${a} mm de lluvia al año`:''} · `:''}Suelo a ${st}`+(sm!=null?` · humedad ${sm}%`:''),
+  clim:{arid:'Árido',semi:'Semiárido',sub:'Templado Húmedo',wet:'Muy Húmedo'},
+  sum:(c,a,st,sm)=>`${c?`Clima: ${c}${a!=null?` · ${a} mm de lluvia al año`:''} · `:''}Suelo a ${st}`+(sm!=null?` · Humedad ${sm}%`:''),
   stage:'Etapa local',stages:{rest:'Descanso: la tierra espera',sow:'Siembra',grow:'Crece el cultivo',harvest:'Cosecha',dry:'Tiempo seco',wet:'Tiempo de lluvias'},
   plant:'Sembrar ahora',irr:'Sembrar con riego',wait:'Esperar',no:'No ahora',
   r:{ok:'Suelo y aire adecuados.',cold:(t,m)=>`Suelo muy frío (${t}°C, pide al menos ${m}°C).`,warm:(t,m)=>`Suelo muy caliente (${t}°C, mejor menos de ${m}°C).`,frost:m=>`Riesgo de helada en el pronóstico (mínima ${m}°C).`,heat:m=>`Demasiado calor esta semana (media ${m}°C).`,late:d=>`No alcanza a madurar: faltan ${d} días para la primera helada.`,over:'La temporada sin helada ya terminó.',dry:(w,n)=>`Llueve poco (${w} mm por semana, pide ${n}): hace falta regar.`,ok2:'Llueve lo suficiente.',lowsun:h=>`Ojo: hay poco sol (${h} h al día).`,norain:(w,n)=>`Llueve poco (${w} mm por semana, pide ${n}) y marcaste que no hay riego: espera la lluvia.`,big:'Pide mucho espacio: no cabe en maceta.',repeat:'Ya estuvo en esa cama hace poco: mejor rota.'},
@@ -52,8 +52,8 @@ const TX={
   note:'Los datos vienen de Open-Meteo y las reglas de cultivos son valores generales. Pregunta a un productor local o a tu extensión agrícola para suelo y microclima.'},
  en:{title:'What to plant here',sub:'The analysis uses live weather at your place: soil temperature, rain of the last 30 days, forecast and typical frost. It is general guidance, not a farm plan.',
   pick:'Choose a place above to see what to plant.',loading:'Analyzing the place…',
-  clim:{arid:'arid',semi:'semi-arid',sub:'temperate humid',wet:'very humid'},
-  sum:(c,a,st,sm)=>`${c?`Climate: ${c}${a!=null?` · ${a} mm of rain per year`:''} · `:''}Soil at ${st}`+(sm!=null?` · moisture ${sm}%`:''),
+  clim:{arid:'Arid',semi:'Semi-Arid',sub:'Temperate Humid',wet:'Very Humid'},
+  sum:(c,a,st,sm)=>`${c?`Climate: ${c}${a!=null?` · ${a} mm of rain per year`:''} · `:''}Soil at ${st}`+(sm!=null?` · Moisture ${sm}%`:''),
   stage:'Local stage',stages:{rest:'Rest: the land waits',sow:'Sowing',grow:'Crops are growing',harvest:'Harvest',dry:'Dry season',wet:'Rainy season'},
   plant:'Plant now',irr:'Plant with irrigation',wait:'Wait',no:'Not now',
   r:{ok:'Soil and air are right.',cold:(t,m)=>`Soil too cold (${t}°C, needs at least ${m}°C).`,warm:(t,m)=>`Soil too warm (${t}°C, better under ${m}°C).`,frost:m=>`Frost risk in the forecast (low ${m}°C).`,heat:m=>`Too hot this week (average ${m}°C).`,late:d=>`Will not mature in time: ${d} days to the first frost.`,over:'The frost-free season is already over.',dry:(w,n)=>`Little rain (${w} mm per week, needs ${n}): irrigation needed.`,ok2:'Enough rain.',lowsun:h=>`Note: little sunshine (${h} h per day).`,norain:(w,n)=>`Little rain (${w} mm per week, needs ${n}) and you marked no irrigation: wait for rain.`,big:'Needs a lot of space: will not fit in a pot.',repeat:'Was in that bed recently: better to rotate.'},
@@ -74,6 +74,7 @@ const TX={
   none:'Nothing in this group suits planting now; see the analysis above.',
   note:'Data comes from Open-Meteo and the crop rules are general values. Ask a local grower or agricultural extension about your soil and microclimate.'}
 };
+CROPS.forEach(c=>{ c.es=tc(c.es); c.en=tc(c.en); }); tcAll(G); ['es','en'].forEach(l=>tcAll(TX[l],['sub','pick','loading','sum','r','elevTip','sunTip','texTip','acid','alk','phok','dryTip','sph','empty','rest2','max','rotSub','why','cycle','three','none','note']));
 const NEXT={leg:'heavy',heavy:'root',root:'rest',light:'leg',rest:'leg'};
 let rotLast='leg', selBed=-1;
 let D0=null;
@@ -87,6 +88,7 @@ const MAN={
  es:{h:'Mis propias lecturas (opcional)',sub:'Si no hay internet o conoces mejor tu lugar, escribe aquí lo que mides tú. Esto manda sobre los datos públicos.',st:'Temperatura de la tierra (°C)',ln:'Noche más fría esta semana (°C)',r7:'Lluvia en los últimos 7 días (mm)',ar:'Lluvia al año (mm)',fl:'Última helada de primavera (día/mes)',ff:'Primera helada de otoño (día/mes)',ph:'ej. 15/03',bad:'Usa el formato día/mes, por ejemplo 15/03.',used:'Usando tus lecturas'},
  en:{h:'My own readings (optional)',sub:'If there is no internet or you know your place better, enter what you measure. This overrides public data.',st:'Soil temperature (°C)',ln:'Coldest night this week (°C)',r7:'Rain in the last 7 days (mm)',ar:'Rain per year (mm)',fl:'Last spring frost (day/month)',ff:'First autumn frost (day/month)',ph:'e.g. 15/03',bad:'Use day/month, for example 15/03.',used:'Using your readings'}
 };
+['es','en'].forEach(l=>tcAll(MAN[l],['sub','ph','bad','used']));
 const num=v=>v!==''&&v!=null&&!isNaN(+v);
 function pdm(v,south){ const m=/^\s*(\d{1,2})[\/\-.](\d{1,2})\s*$/.exec(v||''); if(!m) return null; const d=+m[1], mo=+m[2]; if(mo<1||mo>12||d<1||d>31) return null; const doy=Math.round((Date.UTC(2001,mo-1,d)-Date.UTC(2001,0,0))/86400000); return south?(doy+181)%365:doy; }
 const hasMan=()=>['st','ln','r7','ar','fl','ff'].some(k=>D.p[k]!=='');
@@ -137,11 +139,11 @@ function analyze(){
   return {res,clim,annual,soilT,soilM:w.soilM,stage,weekRain,elev:w.elev,sunH:w.sunH,dayH:w.dayH,so,tex,mon:fr?fr.mon:null};
 }
 function rowHTML(r){ const t=T(),i=idx(); return `<li class="crop ${r.st}"><div class="cname"><b>${r.c[i?'en':'es']}</b><span class="gchip">${G[r.c.g][i]}</span><span class="sbadge ${r.st}">${t[r.st]}</span></div><p>${r.c.why[i]}</p><p class="fine">${r.msg}</p></li>`; }
-const MONS={es:['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const MONS={es:['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
 function factsHTML(A,t){
   const L=ctx().lang==='en'?'en':'es', chips=[]; const MM=window.__L?Array.from({length:12},(_,i)=>{ try{ return new Intl.DateTimeFormat(window.__L.c,{month:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2001,i,15))); }catch(e){ return MONS.en[i]; } }):MONS[L];
   if(A.elev!=null) chips.push([t.f.elev,Math.round(A.elev)+' m',t.f.elevTip(A.elev)]);
-  if(A.sunH!=null) chips.push([t.f.sun,A.sunH.toFixed(1)+' h/'+(L==='en'?'day':'día'),t.f.sunTip(A.sunH,A.dayH)]);
+  if(A.sunH!=null) chips.push([t.f.sun,A.sunH.toFixed(1)+' h/'+(L==='en'?'Day':'Día'),t.f.sunTip(A.sunH,A.dayH)]);
   if(A.so){ const so=A.so, tx=A.tex?t.f.tex[A.tex]:null; chips.push([t.f.soil,(tx||'')+(so.ph!=null?` · pH ${so.ph.toFixed(1)}`:''),(A.tex?t.f.texTip[A.tex]:'')+(so.ph!=null?' '+(so.ph<5.5?t.f.acid:so.ph>7.8?t.f.alk:t.f.phok):'')]); }
   else chips.push([t.f.soil,t.f.nosoil,'']);
   if(A.mon){ const dry=A.mon.map((m,i)=>m<30?MM[i]:null).filter(Boolean); chips.push([t.f.dry,dry.length?dry.join(', '):t.f.nodry,t.f.dryTip(dry.length)]); }
@@ -188,6 +190,7 @@ const LS={
   bk:'Backup',bksub:'Copy this code to keep everything, or paste one to restore it on another phone.',exp:'Show code',imp:'Restore',bad:'That code is not valid.',
   fine:'The app learns only from what you record, in this link. There is no shared server, so it never mixes in other people\'s data.'}
 };
+['es','en'].forEach(l=>tcAll(LS[l],['sub','none','adj','qsub','sugg','bksub','bad','fine']));
 function enc(o){ return btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
 function dec(q){ q=q.trim().replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; return JSON.parse(decodeURIComponent(escape(atob(q)))); }
 const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

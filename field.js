@@ -24,7 +24,8 @@ const FT={
   units:'°C / °F',wx:{0:'Clear',1:'Partly cloudy',3:'Cloudy',45:'Fog',51:'Drizzle',61:'Rain',71:'Snow',80:'Showers',95:'Storm'},
   note:'Live forecast from Open-Meteo. The veintena and farming texts describe central Mexico (an approximate summary of colonial sources). Anywhere else, your own data and records (My plot and Settings and learning) teach the app what works and what does not in your area.'}
 };
-FT.nah={...FT.es,title:'Milpan huan ehecatl'};
+['es','en'].forEach(l=>tcAll(FT[l],['sub','none','noFrost','frostCalc','frostErr','toFirst','afterFirst','beforeLast','safe','moonQ','moonNote','upd','moved','note','units']));
+FT.nah={...FT.es,title:'Milpan huan Ehecatl'};
 const FARM=[
  ['prep','Se piden las aguas a Tláloc y se preparan las milpas antes de sembrar.','Prayers for water to Tlaloc; the fields are prepared before sowing.'],
  ['prep','Renovación de la tierra en primavera: despiertan los campos.','Spring renewal of the earth: the fields wake up.'],
@@ -69,7 +70,7 @@ function wxIcon(code){
   return cloud+'<path d="M13 18l-3 4h3l-2 3" stroke="#f2c76b" stroke-width="1.6" fill="none"/>';
 }
 function dstr(doyS,south){ // doy de temporada -> fecha
-  let d=Math.round(doyS)+(south?-181:0); d=((d%365)+365)%365; const dt=new Date(Date.UTC(2001,0,1+d)); return dt.toLocaleDateString(loc2(),{day:'numeric',month:'short',timeZone:'UTC'});
+  let d=Math.round(doyS)+(south?-181:0); d=((d%365)+365)%365; const dt=new Date(Date.UTC(2001,0,1+d)); return tc(dt.toLocaleDateString(loc2(),{day:'numeric',month:'short',timeZone:'UTC'}));
 }
 async function getFrost(){
   if(!loc) return; const key='mx_frost_'+loc.lat.toFixed(1)+'_'+loc.lon.toFixed(1);
@@ -123,7 +124,7 @@ function renderField(){
   else if(wx==='err') wh='<p class="fnone">No se pudo cargar el clima.</p>';
   else { const cu=wx.current, d=wx.daily;
     wh=`<div class="wnow"><svg viewBox="0 0 24 28" width="54" height="54">${wxIcon(cu.weather_code)}</svg><div><div class="wtemp">${tmp(cu.temperature_2m)}</div><div class="wdesc">${wxText(cu.weather_code)} · ${escF(loc.name)}</div></div></div>
-    <div class="wweek">${d.time.map((t,i)=>{const dt=new Date(t+'T12:00:00');return `<div class="wday"><b>${i===0?T.today:dt.toLocaleDateString(loc2(),{weekday:'short'})}</b><svg viewBox="0 0 24 28" width="30" height="30">${wxIcon(d.weather_code[i])}</svg><span>${tmp(d.temperature_2m_max[i])}</span><small>${tmp(d.temperature_2m_min[i])}</small><em>${d.precipitation_probability_max[i]??0}%</em></div>`}).join('')}</div>`; }
+    <div class="wweek">${d.time.map((t,i)=>{const dt=new Date(t+'T12:00:00');return `<div class="wday"><b>${i===0?T.today:tc(dt.toLocaleDateString(loc2(),{weekday:'short'}))}</b><svg viewBox="0 0 24 28" width="30" height="30">${wxIcon(d.weather_code[i])}</svg><span>${tmp(d.temperature_2m_max[i])}</span><small>${tmp(d.temperature_2m_min[i])}</small><em>${d.precipitation_probability_max[i]??0}%</em></div>`}).join('')}</div>`; }
   let fh='';
   if(loc){ if(frost==='loading'||frost==null) fh=`<p class="fnone">${T.frostCalc}</p>`; else if(frost==='err') fh=`<p class="fnone">${T.frostErr}</p>`;
     else if(frost.none) fh=`<p>${T.noFrost}</p>`;
@@ -145,7 +146,7 @@ function renderField(){
     try{ const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=${ctx().lang==='en'?'en':'es'}`); const j=await r.json(); const ul=$('#locRes');
       ul.innerHTML=(j.results||[]).map((x,i)=>`<li><button class="pill" data-i="${i}">${escF(x.name)}${x.admin1?', '+escF(x.admin1):''}, ${escF(x.country||'')}</button></li>`).join('')||`<li class="locempty">${T.noRes}</li>`;
       ul.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const x=j.results[+b.dataset.i]; setLoc({name:x.name,lat:x.latitude,lon:x.longitude,cc:x.country_code||''}); }); }catch(e){} };
-  const en2=ctx().lang==='en'; $('.locrow').insertAdjacentHTML('afterend',`<details class="plotbox"><summary>${en2?'Enter a place by hand':'Escribir un lugar a mano'}</summary><div class="plotgrid"><label>${en2?'Name':'Nombre'}<input id="mlN" type="text" maxlength="40"></label><label>${en2?'Latitude':'Latitud'}<input id="mlA" type="number" step="any" inputmode="decimal" placeholder="19.43"></label><label>${en2?'Longitude':'Longitud'}<input id="mlO" type="number" step="any" inputmode="decimal" placeholder="-99.13"></label></div><button class="pill" id="mlGo">${en2?'Use this place':'Usar este lugar'}</button></details>`);
+  const en2=ctx().lang==='en'; $('.locrow').insertAdjacentHTML('afterend',`<details class="plotbox"><summary>${en2?'Enter a Place by Hand':'Escribir un Lugar a Mano'}</summary><div class="plotgrid"><label>${en2?'Name':'Nombre'}<input id="mlN" type="text" maxlength="40"></label><label>${en2?'Latitude':'Latitud'}<input id="mlA" type="number" step="any" inputmode="decimal" placeholder="19.43"></label><label>${en2?'Longitude':'Longitud'}<input id="mlO" type="number" step="any" inputmode="decimal" placeholder="-99.13"></label></div><button class="pill" id="mlGo">${en2?'Use This Place':'Usar Este Lugar'}</button></details>`);
   $('#mlGo').onclick=()=>{ const la=parseFloat($('#mlA').value), lo=parseFloat($('#mlO').value); if(!(la>=-90&&la<=90&&lo>=-180&&lo<=180)){ alert(en2?'Latitude -90 to 90 and longitude -180 to 180.':'Latitud de -90 a 90 y longitud de -180 a 180.'); return; } setLoc({name:$('#mlN').value.trim()||`${la.toFixed(2)}, ${lo.toFixed(2)}`,lat:la,lon:lo,cc:''}); };
   $('#unitBtn').onclick=()=>{ unitF=!unitF; saveURL(); renderField(); };
   if(window.renderCrops) window.renderCrops();

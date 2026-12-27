@@ -44,11 +44,12 @@ Una sección en náhuatl se agregará cuando la revise un hablante nativo. · A 
 | `app.js` | Calendario, engranes, imágenes · Calendar, gears, images |
 | `field.js` | Clima, suelo, ubicación · Weather, soil, location |
 | `crops.js` | Milpa y cultivos · Milpa and crops |
+| `dust.js` | Tierra que se mueve con los engranes · Dust that moves with the gears |
 | `ui.js` | Menús y notas · Menus and notes |
 | `style.css` | Estilo · Styles |
 | `img/` | Los 20 signos e íconos · 20 day signs and icons |
+| `fonts/` | Mexican Stone, letra propia del proyecto · the project's own font |
 | `img/theme/` | Fondos con tema · Themed backgrounds |
-| `docs/screenshots/` | Capturas de referencia · Reference screenshots |
 
 ## Cómo verlo · How to run
 
@@ -61,6 +62,12 @@ Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0). Soil data
 ## Privacidad · Privacy
 
 No accounts, ads or tracking of people. Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com/) (no cookies, no personal data); the wallpaper mode is not counted. The counter is a six-month trial, to be reviewed on 2 June 2027 and removed if it is not needed. / Las visitas se cuentan de forma anónima con GoatCounter, sin cookies ni datos personales. Es una prueba de seis meses, con revisión el 2 de junio de 2027.
+
+## Arte · Artwork
+
+Los 20 signos se dibujaron de nuevo para este proyecto, con ayuda de IA y dirección de BetoElRey, a partir de cómo aparecen en los manuscritos antiguos y del arte de cada día en este calendario. · The 20 day signs were newly drawn for this project, with AI assistance and BetoElRey's direction, based on how they appear in the old manuscripts and on this calendar's own artwork for each day.
+
+Referencia · Reference: [T. T. Waterman, The Delineation of the Day-Signs in the Aztec Manuscripts (1916)](https://dn790003.ca.archive.org/0/items/delineationofday00waterich/delineationofday00waterich.pdf).
 
 ## Autoría · Authorship
 
