@@ -573,7 +573,7 @@ function applyOverlay(L,silent){
   try{ const q=new URLSearchParams(location.search); q.set('L',btoa(unescape(encodeURIComponent(JSON.stringify(L)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')); history.replaceState(null,'','?'+q.toString()); }catch(e3){}
   if(!silent){ applyLang(); render(); }
 }
-try{ let q=new URLSearchParams(location.search).get('L'); if(q){ q=q.replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; const L=JSON.parse(decodeURIComponent(escape(atob(q)))); if(L&&L.c){ applyOverlay(L,true); if(!KEEP.get('L')){ KEEP.set('L',window.__L); KEEP.set('lang','x'); } } } else if(KEEP.start('lang')==='x'&&KEEP.start('L')) applyOverlay(KEEP.start('L'),true); }catch(e){}
+try{ let q=new URLSearchParams(location.search).get('L'); if(q){ q=q.replace(/-/g,'+').replace(/_/g,'/'); while(q.length%4) q+='='; const L=JSON.parse(decodeURIComponent(escape(atob(q)))); if(L&&L.c){ applyOverlay(L,true); /* Una lengua que llega por enlace no se guarda sola: notice.js pregunta. */ if(KEEP.ok&&!KEEP.get('L')) window.__linkL=window.__L; } } else if(KEEP.start('lang')==='x'&&KEEP.start('L')) applyOverlay(KEEP.start('L'),true); }catch(e){}
 async function mt(text,code){ const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|${encodeURIComponent(code)}`); const j=await r.json(); const s=j&&j.responseData&&j.responseData.translatedText; if(!s||j.responseStatus!==200||/MYMEMORY WARNING|INVALID|PLEASE SELECT/i.test(s)) throw new Error('mt'); const ta=document.createElement('textarea'); ta.innerHTML=s; return ta.value; }
 let LG={step:1,items:[],c:'',n:''};
 function lgText(es){ return tcAll(lgText0(es),['ph','review','mach','wait','notfound','fail','note']); }

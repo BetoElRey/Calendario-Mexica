@@ -1,12 +1,12 @@
 {
-  "version": 13,
+  "version": 14,
   "date": "2026-12-26",
   "es": [
-    "Una bienvenida en el primer consejo.",
-    "La Visión ahora abre con una persona mayor en la entrada de la milpa."
+    "Una lengua que llega por enlace ya no se guarda sin preguntarte.",
+    "Un aviso más claro cuando el navegador no deja guardar."
   ],
   "en": [
-    "A welcome in the first tip.",
-    "The Vision now opens with an elder at the entrance to the milpa."
+    "A language that arrives by link is no longer saved without asking you.",
+    "A clearer warning when the browser does not allow saving."
   ]
 }
