@@ -54,7 +54,7 @@ let loc=null, wx=null, frost=null, unitF=null, wxAt=0;
 const MEM={};
 loc=KEEP.start('loc'); unitF=KEEP.start('unit');
 function saveURL(){ if(KEEP.ok){ let ok=true; if(loc) ok=KEEP.set('loc',loc); if(ok&&unitF!==null) ok=KEEP.set('unit',unitF); if(ok) return; }
-  try{ const q=new URLSearchParams(location.search); if(loc){ q.set('lat',loc.lat.toFixed(3)); q.set('lon',loc.lon.toFixed(3)); q.set('n',loc.name); q.set('cc',loc.cc||''); } if(unitF!==null) q.set('u',unitF?'f':'c'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
+  if(loc) window.dispatchEvent(new Event('keepfail')); try{ const q=new URLSearchParams(location.search); if(loc){ q.set('lat',loc.lat.toFixed(3)); q.set('lon',loc.lon.toFixed(3)); q.set('n',loc.name); q.set('cc',loc.cc||''); } if(unitF!==null) q.set('u',unitF?'f':'c'); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 const FL=()=>FT[ctx().lang]||FT.es;
 const loc2=()=>window.__L?window.__L.c:(ctx().lang==='en'?'en-US':'es-MX');
 const tmp=c=>unitF?Math.round(c*9/5+32)+'°':Math.round(c)+'°';

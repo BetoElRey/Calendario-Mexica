@@ -2,7 +2,7 @@
    Cada dato va en su propia clave (calmex:...). Nada se envía a un servidor.
    Si el navegador no deja guardar, la app usa el enlace de la página, como antes. */
 (function(){
-const VERSION=13, PRE='calmex:', PARTS=['d','loc','unit','lang','L','ton'];
+const VERSION=14, PRE='calmex:', PARTS=['d','loc','unit','lang','L','ton'];
 let box=null; try{ const s=window.localStorage; s.setItem(PRE+'test','1'); s.removeItem(PRE+'test'); box=s; }catch(e){}
 let failed=false;
 function get(k){ if(!box) return null; try{ const v=box.getItem(PRE+k); return v==null?null:JSON.parse(v); }catch(e){ return null; } }

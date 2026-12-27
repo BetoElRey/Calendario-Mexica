@@ -80,7 +80,7 @@ let rotLast='leg', selBed=-1;
 let onSave=()=>{}, D0=null; const MAX={beds:40,log:300,notes:300};
 let D={p:{w:'auto',s:'',sp:'bed',so:'auto',g:'food',st:'',ln:'',r7:'',ar:'',fl:'',ff:''},b:[],o:{},n:[]};
 D0=KEEP.start('d');
-function saveD(){ if(KEEP.ok&&KEEP.set('d',D)){ onSave(); return; } try{ const q=new URLSearchParams(location.search); q.set('d',btoa(unescape(encodeURIComponent(JSON.stringify(D)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
+function saveD(){ if(KEEP.ok&&KEEP.set('d',D)){ onSave(); return; } window.dispatchEvent(new Event('keepfail')); try{ const q=new URLSearchParams(location.search); q.set('d',btoa(unescape(encodeURIComponent(JSON.stringify(D)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')); history.replaceState(null,'','?'+q.toString()); }catch(e){} }
 if(D.b.length) selBed=0;
 const todayStr=()=>{ const n=new Date(); return n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0'); };
 
@@ -183,7 +183,7 @@ const LS={
   q:'Mis preguntas',qsub:'Escribe una pregunta que los datos no responden y tu respuesta. Quedan guardadas como tu cuaderno.',qph:'Pregunta',aph:'Respuesta',qadd:'Guardar nota',
   sugg:['¿Hay sombra de pared o árbol?','¿Cuándo fue la última helada que vi?','¿Qué plantas crecen solas por aquí?','¿Qué pH marca mi tira de prueba?'],
   bk:'Respaldo',bksub:'Tus camas, siembras, notas, lugar e idioma se guardan solos en este navegador. El respaldo es tu copia: haz uno antes de borrar la app, limpiar los datos del navegador o cambiar de teléfono.',
-  nosave:'Este navegador no está guardando tus datos. Haz un respaldo antes de cerrar la página.',never:'Todavía no has hecho un respaldo.',when:d=>`Último respaldo: ${d}.`,stale:'Has hecho cambios desde entonces.',nmax:'Máximo 300 notas. Borra alguna para agregar otra.',priv:'El respaldo incluye tu lugar y tus notas: compártelo solo con quien confíes.',
+  nosave:'Este navegador no está guardando tus datos. Tus notas y tu lugar van en el enlace de esta página: no lo compartas. Haz un respaldo antes de cerrarla.',never:'Todavía no has hecho un respaldo.',when:d=>`Último respaldo: ${d}.`,stale:'Has hecho cambios desde entonces.',nmax:'Máximo 300 notas. Borra alguna para agregar otra.',priv:'El respaldo incluye tu lugar y tus notas: compártelo solo con quien confíes.',
   save:'Guardar Respaldo',copy:'Copiar Código',copied:'Código copiado',shown:'Código listo: cópialo del cuadro',open:'Abrir Archivo',imp:'Restaurar Código',code:'Código del respaldo',repl:'Esto reemplaza lo que tienes ahora. Podrás deshacerlo.',go:'Reemplazar',no2:'Cancelar',bad:'Ese respaldo no es válido.',
   fine:'La app aprende solo de lo que tú registras, en este aparato. No hay servidor compartido, así que no mezcla datos de otras personas.'},
  en:{title:'Settings and learning',sub:'Teach the app what public data cannot know. What you record changes the suggestions above, for you only.',
@@ -194,7 +194,7 @@ const LS={
   q:'My questions',qsub:'Write a question the data cannot answer, and your answer. They are kept as your notebook.',qph:'Question',aph:'Answer',qadd:'Save note',
   sugg:['Is there wall or tree shade?','When was the last frost I saw?','What plants grow wild here?','What pH does my test strip show?'],
   bk:'Backup',bksub:'Your beds, plantings, notes, place and language are saved in this browser by themselves. The backup is your copy: make one before removing the app, clearing browser data or changing phones.',
-  nosave:'This browser is not saving your data. Make a backup before closing the page.',never:'You have not made a backup yet.',when:d=>`Last backup: ${d}.`,stale:'You have made changes since then.',nmax:'Maximum 300 notes. Delete one to add another.',priv:'The backup includes your place and notes: share it only with people you trust.',
+  nosave:'This browser is not saving your data. Your notes and place go into this page\'s link, so don\'t share it. Make a backup before closing the page.',never:'You have not made a backup yet.',when:d=>`Last backup: ${d}.`,stale:'You have made changes since then.',nmax:'Maximum 300 notes. Delete one to add another.',priv:'The backup includes your place and notes: share it only with people you trust.',
   save:'Save Backup',copy:'Copy Code',copied:'Code copied',shown:'Code ready: copy it from the box',open:'Open File',imp:'Restore Code',code:'Backup code',repl:'This replaces what you have now. You will be able to undo it.',go:'Replace',no2:'Cancel',bad:'That backup is not valid.',
   fine:'The app learns only from what you record, on this device. There is no shared server, so it never mixes in other people\'s data.'}
 };
