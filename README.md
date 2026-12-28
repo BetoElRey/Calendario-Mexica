@@ -2,9 +2,9 @@
 
 **Creación de BetoElRey · Created by BetoElRey**
 
-Calendario mexica interactivo y gratuito: la cuenta de 260 días (Tōnalpōhualli), el año de 365 días (Xiuhpōhualli), el Sol, la Luna y Venus, y un almanaque de la milpa. En náhuatl, español de México e inglés.
+Calendario mexica interactivo: la cuenta de 260 días (Tōnalpōhualli), el año de 365 días (Xiuhpōhualli), el Sol, la Luna y Venus, y un almanaque de la milpa. En náhuatl, español de México e inglés.
 
-A free, interactive Mexica calendar: the 260-day count (Tōnalpōhualli), the 365-day year (Xiuhpōhualli), the Sun, Moon and Venus, and a milpa (farming) almanac. In Náhuatl, Mexican Spanish and English.
+An interactive Mexica calendar: the 260-day count (Tōnalpōhualli), the 365-day year (Xiuhpōhualli), the Sun, Moon and Venus, and a milpa (farming) almanac. In Náhuatl, Mexican Spanish and English.
 
 ---
 

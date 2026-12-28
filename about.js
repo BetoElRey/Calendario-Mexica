@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s);
 const X={
  es:{nav:'Secciones',cal:'Calendario',about:'Qué es',gods:'Dioses · Tēteoh',vision:'Visión',potential:'Potencial',creator:'Creador',
   aboutT:'Acerca de este calendario',
-  aboutB:'<p>Este es un calendario mexica vivo y gratuito. Muestra la fecha de hoy en las dos cuentas que los mexicas llevaban juntas, el tōnalpōhualli de 260 días y el xiuhpōhualli de 365, y te deja moverte a cualquier fecha para ver su signo, su número y su trecena.</p><p>Está en náhuatl, español de México e inglés. No pide cuenta, no vende nada y no sigue a nadie.</p>',
+  aboutB:'<p>Este es un calendario mexica vivo. Muestra la fecha de hoy en las dos cuentas que los mexicas llevaban juntas, el tōnalpōhualli de 260 días y el xiuhpōhualli de 365, y te deja moverte a cualquier fecha para ver su signo, su número y su trecena.</p><p>Está en náhuatl, español de México e inglés. No pide cuenta, no vende nada y no sigue a nadie.</p>',
   godsT:'Dioses · Tēteoh',
   godsB:'<p>La palabra náhuatl <b lang="nah">teōtl</b>, en plural <b lang="nah">tēteoh</b>, suele traducirse como «dios», y también nombra lo sagrado.</p><p class="fine">Este espacio queda reservado para contar en quiénes creían los mexicas. Próximamente. Mientras tanto, el calendario ya muestra al dios que rige cada signo: búscalo como «Regente» en los datos del día.</p>',
   visionT:'Visión',
@@ -13,11 +13,11 @@ const X={
   potT:'Potencial',
   potB:'<ul><li>Fondo de pantalla vivo para el teléfono que cambie cada día.</li><li>Más idiomas y revisión de los textos por personas hablantes.</li><li>Material para escuelas y comunidades.</li><li>Una sección con tu signo de día, contada como la veían los mexicas.</li><li>Un lugar sencillo para enviar correcciones e ideas.</li></ul>',
   creT:'Creador',
-  creB:'<p>Creación de BetoElRey y Perry, asistente de IA.</p><p class="fine">Este espacio queda reservado para contar más sobre quién hace el proyecto. Próximamente.</p>',
+  creB:'<p>Soy BetoElRey. Mis raíces están en México y crecí en Estados Unidos. Algunos veranos de mi infancia pude regresar, y fueron una ventana a dos mundos. De los dos tomé lo que me ayudó a ser quien soy. El destino, mis abuelos y mi familia me han enseñado humildad, y algo que mi padre me decía es: “No olvides de dónde eres y siéntete orgulloso”.</p><p>Hubo presión para que olvidara mi identidad y mi idioma. Mi rebeldía nunca se rindió. Sigo aprendiendo, mejorando mi español y conociendo la historia de México con familia, amistades y toda persona que tiene la bondad de compartir sus historias sin juzgar. La gastronomía de México tiene mucha diversidad. ¿A quién no le gusta la comida mexicana?</p><p>En 2026 encontré a personas que comparten en sus redes la lengua, la historia y las tradiciones de México con quien quiera aprender. Ahí se encendió la chispa. Este calendario nació de esa chispa, con intención pura y con respeto, para que cualquiera pueda usarlo.</p><p>Si ves algo que corregir, te lo agradezco.</p><p class="fine">Creación de BetoElRey y Perry, asistente de IA.</p>',
   nahNote:'Texto en náhuatl: pendiente de revisión por una persona hablante.'},
  en:{nav:'Sections',cal:'Calendar',about:'About',gods:'Gods · Tēteoh',vision:'Vision',potential:'Potential',creator:'Creator',
   aboutT:'About this calendar',
-  aboutB:'<p>This is a living, free Mexica calendar. It shows today\'s date in the two counts the Mexica kept together, the 260-day tōnalpōhualli and the 365-day xiuhpōhualli, and lets you move to any date to see its sign, number and trecena.</p><p>It is in Náhuatl, Mexican Spanish and English. It asks for no account, sells nothing and follows no one.</p>',
+  aboutB:'<p>This is a living Mexica calendar. It shows today\'s date in the two counts the Mexica kept together, the 260-day tōnalpōhualli and the 365-day xiuhpōhualli, and lets you move to any date to see its sign, number and trecena.</p><p>It is in Náhuatl, Mexican Spanish and English. It asks for no account, sells nothing and follows no one.</p>',
   godsT:'Gods · Tēteoh',
   godsB:'<p>The Náhuatl word <b lang="nah">teōtl</b>, plural <b lang="nah">tēteoh</b>, is usually translated as “god”, and it also names what is sacred.</p><p class="fine">This space is reserved to tell who the Mexica (Aztecs) believed in. Coming soon. Meanwhile, the calendar already shows the god who rules each sign: look for “Patron” in the day\'s details.</p>',
   visionT:'Vision',
@@ -25,7 +25,7 @@ const X={
   potT:'Potential',
   potB:'<ul><li>A live phone wallpaper that changes every day.</li><li>More languages, with the texts reviewed by speakers.</li><li>Material for schools and communities.</li><li>A section with your day sign, told the way the Mexica saw it.</li><li>A simple place to send corrections and ideas.</li></ul>',
   creT:'Creator',
-  creB:'<p>Created by BetoElRey and Perry, AI assistant.</p><p class="fine">This space is reserved to say more about who makes the project. Coming soon.</p>',
+  creB:'<p>I\'m BetoElRey. My roots are in Mexico, and I grew up in the United States. Some childhood summers I was able to go back, and they were a window into two worlds. From both I took what helped me become who I am. I am humbled by fate, my grandparents and my family, and something that my father would tell me is: “Don’t forget where you’re from and be proud.”</p><p>There was pressure to forget my identity and my language. My rebellious nature never gave up. I’m still learning, improving my Spanish and discovering the history of Mexico through family, friends and anyone kind enough to share their stories without judging. Mexico’s cuisine has so much diversity. Who doesn’t love Mexican food?</p><p>In 2026 I came across people who use their social pages to share the language, history and traditions of Mexico with anyone who wants to learn. That lit the spark. This calendar was born from it, with pure intentions and respect, so that anyone can use it.</p><p>If you see something to correct, I\'d be grateful.</p><p class="fine">Created by BetoElRey and Perry, AI assistant.</p>',
   nahNote:''}
 };
 ['es','en'].forEach(l=>tcAll(X[l],['aboutB','godsB','visionB','potB','creB','nahNote']));

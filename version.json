@@ -1,10 +1,12 @@
 {
-  "version": 16,
+  "version": 17,
   "date": "2026-12-27",
   "es": [
-    "En teléfonos que fuerzan el modo oscuro, el centro de los engranajes se queda oscuro y los puntos y barras, rojos."
+    "La sección Creador ahora cuenta la historia de BetoElRey.",
+    "La sección Visión abre con la imagen del anciano que da la bienvenida a la milpa."
   ],
   "en": [
-    "On phones that force dark mode, the gear centers stay dark and the counting dots and bars stay red."
+    "The Creator section now tells BetoElRey's story.",
+    "The Vision section opens with the picture of the elder welcoming people to the milpa."
   ]
 }
