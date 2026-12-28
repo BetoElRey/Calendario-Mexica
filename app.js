@@ -393,8 +393,11 @@ let obsP; function loadObsidian(){ return obsP||(obsP=new Promise(res=>{const i=
 let rockP; function loadRock(){ return rockP||(rockP=new Promise(res=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);i.src='img/stone-mosaic.jpg';})); }
 const cv=$('#poster'), ctx=cv.getContext('2d');
 function rng(seed){ let s=seed; return ()=>{ s=(s*1664525+1013904223)%4294967296; return s/4294967296; }; }
-const PM={gold:new Image(),dark:new Image()}; PM.gold.crossOrigin='anonymous'; PM.dark.crossOrigin='anonymous'; PM.gold.src='img/perry-mark-gold.svg'; PM.dark.src='img/perry-mark-dark.svg';
+// las dos firmas: la llave de BetoElRey a la izquierda, los engranes de Perry a la derecha
+const PM={gold:new Image(),key:new Image()}; PM.gold.crossOrigin='anonymous'; PM.key.crossOrigin='anonymous'; PM.gold.src='img/perry-mark-gold.svg'; PM.key.src='img/beto-key-gold.svg';
+const KEY_AR=1007.5/521.75, KEY_H=.8;
 function markOk(im){ return !!(window.CREDIT&&CREDIT.hasMark&&im.complete&&im.naturalWidth); }
+function keyOk(){ return !!(window.CREDIT&&CREDIT.hasKey&&PM.key.complete&&PM.key.naturalWidth); }
 function fitText(str,x,y,maxW,font,size,color,align='center',weight=''){
   let sz=size; ctx.fillStyle=color; ctx.textAlign=align;
   do { ctx.font=`${weight} ${sz}px ${font}`; sz-=2; } while(ctx.measureText(str).width>maxW && sz>10);
@@ -408,6 +411,7 @@ async function drawPoster(c,nm){
   const ids=[SIGNS[c.sign].id,...c.trecenaSigns.map(i=>SIGNS[i].id)];
   const [obs,rock,...imgs]=await Promise.all([loadObsidian(),loadRock(),...[...new Set(ids)].map(loadImg)]);
   try{ await Promise.all(STONE_FONTS.map(f=>document.fonts.load(f,'Aāñ1'))); }catch(e){}
+  try{ await Promise.all([PM.key,PM.gold].map(i=>i.decode())); }catch(e){}
   if(token!==drawToken) return;
   const W=1080,H=1350, map={}; [...new Set(ids)].forEach((id,i)=>map[id]=imgs[i]);
   // losa de obsidiana con filo tallado y el marco rojo de los signos, sobre piedra
@@ -442,8 +446,10 @@ async function drawPoster(c,nm){
   ctx.fillStyle='#a3201a'; ctx.fillRect(128,H-206,W-256,3);
   fitText(T[lang].brand,186,H-156,360,serif,30,'#f6ecd6','left','700');
   fitText(fmtDate(cur),W-128,H-156,400,sans,25,'#e6c48a','right','400');
-  { const mk=markOk(PM.gold), mh=26, gap=10, off=mk?(mh+gap)/2:0; fitText(window.CREDIT?CREDIT.line():'Creación de BetoElRey',W/2+off,H-114,820-(mk?mh+gap:0),sans,21,'#e6c48a','center','400');
-    if(mk){ const tw=ctx.measureText(window.CREDIT.line()).width; ctx.drawImage(PM.gold,W/2+off-tw/2-gap-mh,H-114-mh+5,mh*740/712,mh); } }
+  { const crl=window.CREDIT?CREDIT.line():'Creación de BetoElRey', mk=markOk(PM.gold), ky=keyOk(), mh=30, mw=mh*740/712, kh=mh*KEY_H, kw=kh*KEY_AR, gap=12, L=ky?kw+gap:0, R=mk?mw+gap:0, cx=W/2+(L-R)/2, cy=H-121;
+    fitText(crl,cx,H-114,820-L-R,sans,21,'#e6c48a','center','400'); const tw=ctx.measureText(crl).width;
+    if(ky) ctx.drawImage(PM.key,cx-tw/2-L,cy-kh/2,kw,kh);
+    if(mk) ctx.drawImage(PM.gold,cx+tw/2+gap,cy-mh/2,mw,mh); }
   ctx.beginPath(); ctx.arc(150,H-166,20,0,7); ctx.strokeStyle='#e0b45c'; ctx.lineWidth=3; ctx.stroke(); ctx.beginPath(); ctx.arc(150,H-166,7,0,7); ctx.fillStyle='#e0b45c'; ctx.fill();
   cv.setAttribute('aria-label',`${nm.heading}. ${nm.line2}. ${nm.detail}`);
 }
@@ -467,7 +473,7 @@ function updateCard(c,nm){
    <div class="dc-desc">${nm.desc}</div>
    <div class="dc-meta">${nm.meta}</div>
    <div class="dc-foot"><span>${T[lang].brand}</span><span>${fmtDate(cur)}</span></div>
-   <div class="dc-credit"><span>${window.CREDIT?CREDIT.line():'Creación de BetoElRey'}</span>${window.CREDIT&&CREDIT.hasMark?'<img class="dc-mark" src="img/perry-mark-gold.svg" alt="">':''}</div>`;
+   <div class="dc-credit">${window.CREDIT&&CREDIT.hasKey?'<img class="dc-mark dc-key" src="img/beto-key-gold.svg" alt="">':''}<span>${window.CREDIT?CREDIT.line():'Creación de BetoElRey'}</span>${window.CREDIT&&CREDIT.hasMark?'<img class="dc-mark" src="img/perry-mark-gold.svg" alt="">':''}</div>`;
   const pg=$('#panelGlyph'); pg.src=`img/${S.id}.png`; pg.alt=S.es;
 }
 
@@ -495,6 +501,7 @@ async function saveWallpaper(){
   const load=src=>new Promise(res=>{ const q=new Image(); q.crossOrigin='anonymous'; q.onload=()=>res(q); q.onerror=()=>res(null); q.src=src; });
   const tu=themeUrl(SIGNS[c.sign].id), [bg,tile,slab,glyph]=await Promise.all([load(tu),load('img/stone-mosaic.jpg'),load('img/obsidian-slab.jpg'),load(`img/${SIGNS[c.sign].id}.png`)]);
   try{ await Promise.all(STONE_FONTS.map(f=>document.fonts.load(f,'Aāñ1'))); }catch(e){}
+  try{ await Promise.all([PM.key,PM.gold].map(i=>i.decode())); }catch(e){}
   // fondo de piedra
   x.fillStyle='#29241f'; x.fillRect(0,0,W,H);
   if(tile){ const p=x.createPattern(tile,'repeat'), k=Math.min(W,H)/900; if(p.setTransform) p.setTransform(new DOMMatrix().scale(k)); x.fillStyle=p; x.fillRect(0,0,W,H); }
@@ -517,8 +524,8 @@ async function saveWallpaper(){
   x.fillStyle='#e0b45c'; fit(f=>`700 ${f}px ${PLAIN}`,36,fmtDate(cur)); x.fillText(fmtDate(cur),mid,ty+252*m);
   { const wf=wallFacts(c,nm).map(([k,v])=>`${k} ${v}`).join('  ·  '); x.fillStyle='#cfc0a0'; fit(f=>`400 ${f}px ${PLAIN}`,33,wf); x.fillText(wf,mid,ty+308*m); }
   // crédito
-  { const crl=window.CREDIT?(CREDIT.lineOne?CREDIT.lineOne():CREDIT.line()):'Creación de BetoElRey', mk=markOk(PM.gold), mh=38*m, gap=12*m, cy=H-34*m; let fs=30*m; do{ x.font=`600 ${fs}px "DM Sans", system-ui, sans-serif`; fs-=2; }while(x.measureText(crl).width>W-120*m-(mk?mh+gap:0)&&fs>14);
-    const tw=x.measureText(crl).width, tot=tw+(mk?mh+gap:0), x0=(W-tot)/2; x.textAlign='left'; x.lineWidth=6*m; x.strokeStyle='rgba(0,0,0,.8)'; x.strokeText(crl,x0,cy); x.fillStyle='#f3e6c4'; x.fillText(crl,x0,cy); if(mk){ x.shadowColor='rgba(0,0,0,.9)'; x.shadowBlur=8; x.drawImage(PM.gold,x0+tw+gap,cy-mh+8*m,mh*740/712,mh); x.shadowBlur=0; } x.textAlign='center'; }
+  { const crl=window.CREDIT?(CREDIT.lineOne?CREDIT.lineOne():CREDIT.line()):'Creación de BetoElRey', mk=markOk(PM.gold), ky=keyOk(), mh=42*m, mw=mh*740/712, kh=mh*KEY_H, kw=kh*KEY_AR, gap=14*m, L=ky?kw+gap:0, R=mk?mw+gap:0, cy=H-34*m, my=cy-10*m; let fs=30*m; do{ x.font=`600 ${fs}px "DM Sans", system-ui, sans-serif`; fs-=2; }while(x.measureText(crl).width>W-90*m-L-R&&fs>14);
+    const tw=x.measureText(crl).width, x0=(W-tw-L-R)/2+L; x.textAlign='left'; x.lineWidth=6*m; x.strokeStyle='rgba(0,0,0,.8)'; x.strokeText(crl,x0,cy); x.fillStyle='#f3e6c4'; x.fillText(crl,x0,cy); x.shadowColor='rgba(0,0,0,.9)'; x.shadowBlur=8; if(ky) x.drawImage(PM.key,x0-L,my-kh/2,kw,kh); if(mk) x.drawImage(PM.gold,x0+tw+gap,my-mh/2,mw,mh); x.shadowBlur=0; x.textAlign='center'; }
   cv2.toBlob(b=>{ if(!b) return; deliverPng(b,`fondo-mexica-${toInput(cur)}.png`); },'image/png');
 }
 $('#themeTon').onclick=toggleTon; $('#wallTon').onclick=toggleTon;
